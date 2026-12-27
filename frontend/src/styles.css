@@ -1,1 +1,10 @@
-/* You can add global styles to this file, and also import other style files */
+body { margin: 0; background: #f4f7f8; color: #132a33; font-family: system-ui, sans-serif; }
+main { max-width: 390px; margin: 0 auto; padding: 24px 20px; }
+form { display: flex; flex-direction: column; gap: 14px; }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+input, select, button { min-height: 48px; border-radius: 12px; font: inherit; padding: 0 14px; }
+input, select { border: 1px solid #b9c8ce; background: #fff; }
+button { border: 0; background: #0b4f6c; color: #fff; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .5; }
+a { color: #0b4f6c; }
+.error { color: #a11d1d; }
