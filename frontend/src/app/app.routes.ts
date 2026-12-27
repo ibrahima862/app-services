@@ -6,11 +6,20 @@ import { Login } from './pages/login';
 import { Register } from './pages/register';
 import { Verify } from './pages/verify';
 
+import { MyCatalog } from './pages/my-catalog';
+import { PressingDetail } from './pages/pressing-detail';
+import { Pressings } from './pages/pressings';
+import { Validations } from './pages/validations';
+
 // Confort de navigation seulement : la sécurité est assurée par l'API.
 const loggedIn: CanActivateFn = () => inject(AuthService).token ? true : inject(Router).parseUrl('/connexion');
 
 export const routes: Routes = [
   { path: '', component: Home, canActivate: [loggedIn] },
+  { path: 'pressings', component: Pressings },
+  { path: 'pressings/:id', component: PressingDetail },
+  { path: 'mon-catalogue', component: MyCatalog, canActivate: [loggedIn] },
+  { path: 'validations', component: Validations, canActivate: [loggedIn] },
   { path: 'connexion', component: Login },
   { path: 'inscription', component: Register },
   { path: 'verification', component: Verify },

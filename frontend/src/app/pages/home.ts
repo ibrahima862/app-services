@@ -1,12 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService, Me, errorMessage } from '../auth/auth.service';
 
 @Component({
+  imports: [RouterLink],
   template: `
     @if (me(); as m) {
       <h1>Bonjour {{ m.user.full_name }}</h1>
       <p>{{ m.user.phone }} · {{ m.roles.join(', ') }}</p>
+      <p><a routerLink="/pressings">Voir les pressings</a></p>
+      @if (m.roles.includes('PRESSING')) { <p><a routerLink="/mon-catalogue">Mon catalogue</a></p> }
+      @if (m.roles.includes('ADMIN')) { <p><a routerLink="/validations">Comptes à valider</a></p> }
     }
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <button (click)="logout()">Se déconnecter</button>`,
