@@ -1,14 +1,95 @@
-<p><a routerLink="/">Accueil</a></p>
-<h1>Codes bloqués</h1>
-@for (c of locked(); track c.id) {
-  <p>{{ c.number }}</p><button (click)="unlock(c.kind, c.id)">Générer un nouveau code</button>
-} @empty { <p>Aucun.</p> }
-<h1>Réclamations</h1>
-@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-@for (d of list(); track d.id) {
-  <article class="card">
-  <p><strong>{{ d.number }}</strong> · {{ d.full_name }} · {{ d.phone }}<br>{{ d.reason }}</p>
-  <label>Décision <input #answer (input)="0"></label>
-  <button [disabled]="!answer.value.trim()" (click)="resolve(d.id, answer.value.trim())">Clore</button>
-</article>
-} @empty { <p>Aucune réclamation ouverte.</p> }
+<section class="admin-shell" aria-labelledby="disputes-title">
+  <div class="admin-inner">
+    <nav class="breadcrumb" aria-label="Fil d’Ariane">
+      <a routerLink="/">Accueil</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Réclamations et codes</span>
+    </nav>
+
+    <header class="admin-header">
+      <div>
+        <p class="admin-kicker">Administration · Support</p>
+        <h1 id="disputes-title">Réclamations</h1>
+      </div>
+    </header>
+
+    @if (error()) {
+      <p class="error" role="alert" aria-live="assertive">{{ error() }}</p>
+    }
+
+    <div class="admin-sections">
+      <section class="panel" aria-labelledby="locked-codes-title">
+        <div class="panel-head">
+          <h2 id="locked-codes-title">Codes bloqués</h2>
+          <span class="count-pill" aria-live="polite">{{ locked().length }}</span>
+        </div>
+
+        @if (locked().length) {
+          <ul class="code-list">
+            @for (c of locked(); track c.id) {
+              <li class="code-row">
+                <div class="code-meta">
+                  <strong class="code-number">{{ c.number }}</strong>
+                  <span class="code-kind">{{ c.kind }}</span>
+                </div>
+                <button class="btn-secondary btn-sm" type="button" (click)="unlock(c.kind, c.id)">
+                  Générer un nouveau code
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="empty-state empty-compact">
+            <p class="empty-title">Aucun code bloqué.</p>
+          </div>
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="claims-title">
+        <div class="panel-head">
+          <h2 id="claims-title">Réclamations ouvertes</h2>
+          <span class="count-pill" aria-live="polite">{{ list().length }}</span>
+        </div>
+
+        @if (list().length) {
+          <div class="claims-grid" role="list">
+            @for (d of list(); track d.id) {
+              <article class="claim-card" role="listitem">
+                <header class="claim-top">
+                  <strong class="claim-number">{{ d.number }}</strong>
+                  <span class="claim-party">{{ d.full_name }} · {{ d.phone }}</span>
+                </header>
+
+                <p class="claim-reason">{{ d.reason }}</p>
+
+                <div class="claim-resolve">
+                  <div class="field">
+                    <label [for]="'decision-' + d.id">Décision</label>
+                    <input
+                      [id]="'decision-' + d.id"
+                      #answer
+                      (input)="0"
+                      placeholder="Remboursement, avoir, rejet motivé…"
+                    />
+                  </div>
+                  <button
+                    class="btn-primary"
+                    type="button"
+                    [disabled]="!answer.value.trim()"
+                    (click)="resolve(d.id, answer.value.trim())">
+                    Clore
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <p class="empty-title">Aucune réclamation ouverte.</p>
+            <p class="empty-copy">Tous les dossiers ont été traités.</p>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</section>

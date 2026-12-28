@@ -1,15 +1,154 @@
-@if (me(); as m) {
-  <h1>Bonjour {{ m.user.full_name }}</h1>
-  <p>{{ m.user.phone }} · {{ m.roles.join(', ') }}</p>
-  <p><a routerLink="/pressings">Voir les pressings</a></p>
-  @if (m.roles.includes('CLIENT')) { <p><a routerLink="/mes-commandes">Mes commandes</a></p> }
-  @if (m.roles.includes('PRESSING')) { <p><a routerLink="/commandes-recues">Commandes reçues</a></p> }
-  @if (m.roles.includes('LIVREUR')) { <p><a routerLink="/missions">Missions</a></p> }
-  @if (m.roles.includes('PRESSING')) { <p><a routerLink="/mon-catalogue">Mon catalogue</a></p> }
-  @if (m.roles.includes('ADMIN')) { <p><a routerLink="/validations">Comptes à valider</a></p> }
-  @if (m.roles.includes('ADMIN')) { <p><a routerLink="/finances">Finances</a></p> }
-  @if (m.roles.includes('ADMIN')) { <p><a routerLink="/reclamations">Réclamations</a></p> }
-  @if (m.roles.includes('PRESSING') || m.roles.includes('LIVREUR')) { <p><a routerLink="/solde">Mon solde</a></p> }
-}
-@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-<button (click)="logout()">Se déconnecter</button>
+<section class="home-shell" aria-labelledby="home-title">
+  <div class="home-inner">
+    @if (me(); as m) {
+      <header class="topbar">
+        <div class="topbar-user">
+          <div class="avatar" aria-hidden="true">{{ initiales(m.user.full_name) }}</div>
+          <div class="user-meta">
+            <h1 id="home-title" class="nom-compte">{{ m.user.full_name }}</h1>
+            <div class="user-sub">
+              <span class="home-phone tabnum">{{ m.user.phone }}</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-logout" type="button" (click)="logout()">
+          Déconnexion
+        </button>
+      </header>
+
+      <div class="sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+
+        <div class="sheet-head">
+          <div class="sheet-copy">
+            <p class="sheet-kicker">Espace personnel</p>
+            <p class="sheet-sub">Accès rapide à vos services</p>
+          </div>
+
+          <ul class="role-list" aria-label="Rôles actifs">
+            @for (r of m.roles; track r) {
+              <li class="role-pill">{{ r }}</li>
+            }
+          </ul>
+        </div>
+
+        <section class="tuiles-bloc" aria-labelledby="home-features-title">
+          <h2 id="home-features-title" class="sr-only">Fonctionnalités</h2>
+          <nav class="tuiles" aria-label="Fonctionnalités">
+            <a class="tuile" routerLink="/pressings">
+              <span class="pastille pastille--ocean" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12zM10 21v-6h4v6" /></svg>
+              </span>
+              <span class="titre">Pressings</span>
+            </a>
+
+            @if (m.roles.includes('CLIENT')) {
+              <a class="tuile" routerLink="/mes-commandes">
+                <span class="pastille pastille--ocean" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8 8l12 10M8 16L20 6" /></svg>
+                </span>
+                <span class="titre">Commandes</span>
+              </a>
+            }
+
+            @if (m.roles.includes('PRESSING')) {
+              <a class="tuile" routerLink="/commandes-recues">
+                <span class="pastille pastille--slate" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18" /></svg>
+                </span>
+                <span class="titre">Reçues</span>
+              </a>
+              <a class="tuile" routerLink="/mon-catalogue">
+                <span class="pastille pastille--plum" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4" /></svg>
+                </span>
+                <span class="titre">Catalogue</span>
+              </a>
+            }
+
+            @if (m.roles.includes('LIVREUR')) {
+              <a class="tuile" routerLink="/missions">
+                <span class="pastille pastille--amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4" /></svg>
+                </span>
+                <span class="titre">Missions</span>
+              </a>
+            }
+
+            @if (m.roles.includes('PRESSING') || m.roles.includes('LIVREUR')) {
+              <a class="tuile" routerLink="/solde">
+                <span class="pastille pastille--emerald" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+                </span>
+                <span class="titre">Solde</span>
+              </a>
+              <a class="tuile" routerLink="/documents">
+                <span class="pastille pastille--neutral" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6zM14 3v5h6" /></svg>
+                </span>
+                <span class="titre">Documents</span>
+              </a>
+            }
+
+            @if (m.roles.includes('ADMIN')) {
+              <a class="tuile" routerLink="/validations">
+                <span class="pastille pastille--ocean" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg>
+                </span>
+                <span class="titre">Validations</span>
+              </a>
+              <a class="tuile" routerLink="/utilisateurs">
+                <span class="pastille pastille--slate" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c1-7 13-7 14 0M17 11a3 3 0 0 0 0-6M18 15c3 1 4 3 4 6" /></svg>
+                </span>
+                <span class="titre">Utilisateurs</span>
+              </a>
+              <a class="tuile" routerLink="/finances">
+                <span class="pastille pastille--emerald" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+                </span>
+                <span class="titre">Finances</span>
+              </a>
+              <a class="tuile" routerLink="/reclamations">
+                <span class="pastille pastille--danger" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></svg>
+                </span>
+                <span class="titre">Réclamations</span>
+              </a>
+              <a class="tuile" routerLink="/reglages">
+                <span class="pastille pastille--neutral" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" /></svg>
+                </span>
+                <span class="titre">Réglages</span>
+              </a>
+            }
+          </nav>
+        </section>
+
+        @if (error()) {
+          <p class="error" role="alert" aria-live="assertive">{{ error() }}</p>
+        }
+      </div>
+    } @else {
+      <div class="sheet standalone-sheet">
+        @if (error()) {
+          <p class="error" role="alert" aria-live="assertive">{{ error() }}</p>
+        } @else {
+          <div class="loading-state" role="status" aria-live="polite" aria-label="Chargement du profil">
+            <div class="vague-points" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="sr-only">Chargement du profil…</span>
+          </div>
+        }
+
+        <div class="home-footer-standalone">
+          <button class="btn-logout btn-logout--clair" type="button" (click)="logout()">
+            Se déconnecter
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>

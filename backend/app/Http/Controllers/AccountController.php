@@ -23,9 +23,13 @@ class AccountController
     public function pending()
     {
         $verified = fn ($column) => User::whereNotNull('phone_verified_at')->select('id');
+        $name = fn ($profile, string $column) => $profile->toArray()
+            + User::find($profile->$column)->only(['full_name', 'phone']);
         return [
-            'providers' => Provider::where('validation_status', 'pending')->whereIn('owner_id', $verified('owner_id'))->get(),
-            'couriers' => CourierProfile::where('validation_status', 'pending')->whereIn('user_id', $verified('user_id'))->get(),
+            'providers' => Provider::where('validation_status', 'pending')->whereIn('owner_id', $verified('owner_id'))->get()
+                ->map(fn ($p) => $name($p, 'owner_id')),
+            'couriers' => CourierProfile::where('validation_status', 'pending')->whereIn('user_id', $verified('user_id'))->get()
+                ->map(fn ($c) => $name($c, 'user_id')),
         ];
     }
 
@@ -51,6 +55,11 @@ class AccountController
     private function decide(Request $r, Provider|CourierProfile $profile)
     {
         $data = $r->validate(['decision' => 'required|in:approved,rejected']);
+        if ($data['decision'] === 'approved') {
+            [$user, $type] = $profile instanceof Provider ? [$profile->owner_id, 'justificatif'] : [$profile->user_id, 'piece_identite'];
+            abort_unless(\Illuminate\Support\Facades\DB::table('documents')->where('user_id', $user)->where('type', $type)->exists(),
+                422, 'Document obligatoire non envoyé.');
+        }
         $profile->forceFill(['validation_status' => $data['decision']]);
         if ($profile instanceof CourierProfile && $data['decision'] === 'rejected') {
             $profile->available = false;

@@ -28,7 +28,7 @@ class MissionController
             $fee = intdiv($order->delivery_fee, $legs);
             return response()->json(Mission::create([
                 'order_id' => $order->id, 'leg' => $leg, 'status' => 'PUBLISHED', 'fee' => $fee,
-                'commission' => (int) round($fee * $order->commission_rate / 100),
+                'commission' => (int) round($fee * $order->delivery_commission_rate / 100),
                 'scheduled_at' => $data['scheduled_at'], 'code' => (string) random_int(1000, 9999),
             ]), 201);
         });
@@ -79,7 +79,7 @@ class MissionController
             return [];
         }
         $applied = DB::table('applications')->where('courier_id', $r->user()->id)->pluck('mission_id');
-        return $this->query()->where('missions.status', 'PUBLISHED')->where('providers.zone_id', $courier->zone_id)
+        return $this->query()->where('missions.status', 'PUBLISHED')->whereIn('providers.zone_id', \App\Services\Zones::family(\App\Services\Zones::department($courier->zone_id)))
             ->orderBy('scheduled_at')->limit(50)->get()
             ->map(fn ($m) => $this->summary($m) + ['applied' => $applied->contains($m->id)]);
     }
@@ -90,7 +90,7 @@ class MissionController
         abort_if(\App\Services\Ledger::overDebt($r->user()->id), 403, 'Réglez vos commissions avant de postuler.');
         $zone = DB::table('orders')->join('providers', 'providers.id', '=', 'orders.provider_id')
             ->where('orders.id', $mission->order_id)->value('providers.zone_id');
-        abort_unless($zone === $this->profile($r)->zone_id, 404);
+        abort_unless(\App\Services\Zones::department($zone) === \App\Services\Zones::department($this->profile($r)->zone_id), 404);
         return DB::transaction(function () use ($r, $mission) {
             abort_unless(Mission::lockForUpdate()->findOrFail($mission->id)->status === 'PUBLISHED', 409, 'Mission déjà attribuée.');
             DB::table('applications')->insertOrIgnore([

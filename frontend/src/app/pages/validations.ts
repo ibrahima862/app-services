@@ -1,36 +1,54 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../auth/auth.service';
-import { OrderService } from '../order.service';
 import { CatalogService, Courier, Pressing } from '../catalog.service';
+import { DocumentService } from '../document.service';
+import { OrderService } from '../order.service';
 
-@Component({
-  imports: [RouterLink],
-  templateUrl: './validations.html', styleUrl: './validations.css',
-})
+type Applicant = { full_name: string; phone: string };
+
+@Component({ imports: [RouterLink], templateUrl: './validations.html', styleUrl: './validations.css' })
 export class Validations {
   private catalog = inject(CatalogService);
   private orders = inject(OrderService);
+  private documents = inject(DocumentService);
   payments = signal<{ id: string; number: string; amount: number; reference: string }[]>([]);
-  providers = signal<Pressing[]>([]);
-  couriers = signal<Courier[]>([]);
+  providers = signal<(Pressing & Applicant & { owner_id: string })[]>([]);
+  couriers = signal<(Courier & Applicant & { user_id: string })[]>([]);
+  files = signal<Record<string, { label: string; url: string; name: string }[]>>({});
   error = signal('');
 
   constructor() { this.load(); }
 
-  decidePayment(id: string, decision: string) {
-    this.orders.decidePayment(id, decision).subscribe({ next: () => this.load(), error: e => this.error.set(errorMessage(e)) });
-  }
-
   load() {
-    this.orders.paymentsToCheck().subscribe({ next: p => this.payments.set(p), error: e => this.error.set(errorMessage(e)) });
+    const fail = (e: any) => this.error.set(errorMessage(e));
+    this.orders.paymentsToCheck().subscribe({ next: p => this.payments.set(p), error: fail });
     this.catalog.pending().subscribe({
-      next: r => { this.providers.set(r.providers); this.couriers.set(r.couriers); },
-      error: e => this.error.set(errorMessage(e)),
+      next: (r: any) => { this.providers.set(r.providers); this.couriers.set(r.couriers); },
+      error: fail,
     });
   }
 
-  decide(kind: 'providers' | 'couriers', id: string, decision: string) {
-    this.catalog.decide(kind, id, decision).subscribe({ next: () => this.load(), error: e => this.error.set(errorMessage(e)) });
+  show(userId: string) {
+    const fail = (e: any) => this.error.set(errorMessage(e));
+    this.files.update(f => ({ ...f, [userId]: [] }));
+    this.documents.ofUser(userId).subscribe({ next: list => {
+      if (!list.length) this.error.set('Aucun document envoyé par cette personne.');
+      for (const doc of list) {
+        this.documents.download(doc.id).subscribe({ next: res => {
+          const name = doc.type + '.' + (res.body!.type.split('/')[1] || 'pdf');
+          const file = { label: doc.type === 'piece_identite' ? 'Pièce d’identité' : 'Justificatif', url: URL.createObjectURL(res.body!), name };
+          this.files.update(f => ({ ...f, [userId]: [...(f[userId] ?? []), file] }));
+        }, error: fail });
+      }
+    }, error: fail });
+  }
+
+  decidePayment(id: string, decision: string) { this.run(this.orders.decidePayment(id, decision)); }
+  decide(kind: 'providers' | 'couriers', id: string, decision: string) { this.run(this.catalog.decide(kind, id, decision)); }
+
+  private run(action: ReturnType<OrderService['decidePayment']>) {
+    this.error.set('');
+    action.subscribe({ next: () => this.load(), error: e => this.error.set(errorMessage(e)) });
   }
 }

@@ -10,7 +10,7 @@ Artisan::command('ledger:backfill', function () {
 });
 
 Artisan::command('orders:expire', function () {
-    $stale = \App\Models\Order::where('status', 'SENT')->where('created_at', '<', now()->subMinutes(config('pricing.expire_minutes', 720)))->get();
+    $stale = \App\Models\Order::where('status', 'SENT')->where('created_at', '<', now()->subMinutes(\App\Services\Settings::get('expire_minutes')))->get();
     foreach ($stale as $order) {
         if (\App\Models\Order::where('id', $order->id)->where('status', 'SENT')->update(['status' => 'EXPIRED'])) {
             $order->refresh()->record(User::findOrFail($order->client_id));

@@ -11,6 +11,10 @@ import { Balance } from './pages/balance';
 import { Finances } from './pages/finances';
 import { Disputes } from './pages/disputes';
 import { FeedbackPage } from './pages/feedback';
+import { Settings } from './pages/settings';
+import { Users } from './pages/users';
+import { Documents } from './pages/documents';
+import { Forgot } from './pages/forgot';
 import { Orders } from './pages/orders';
 import { MyCatalog } from './pages/my-catalog';
 import { PressingDetail } from './pages/pressing-detail';
@@ -33,6 +37,10 @@ export const routes: Routes = [
   { path: 'finances', component: Finances, canActivate: [loggedIn] },
   { path: 'commandes/:id/avis', component: FeedbackPage, canActivate: [loggedIn] },
   { path: 'reclamations', component: Disputes, canActivate: [loggedIn] },
+  { path: 'utilisateurs', component: Users, canActivate: [loggedIn] },
+  { path: 'reglages', component: Settings, canActivate: [loggedIn] },
+  { path: 'documents', component: Documents, canActivate: [loggedIn] },
+  { path: 'mot-de-passe-oublie', component: Forgot },
   { path: 'connexion', component: Login },
   { path: 'inscription', component: Register },
   { path: 'verification', component: Verify },

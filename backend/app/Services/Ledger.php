@@ -13,7 +13,7 @@ class Ledger
 
     public static function overDebt(string $userId): bool
     {
-        return self::balance($userId) <= -config('pricing.debt_cap', 10000);
+        return self::balance($userId) <= -Settings::get('debt_cap');
     }
 
     /** Écritures d'une commande terminée. Sans effet si elles existent déjà. */

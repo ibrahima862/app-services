@@ -33,7 +33,7 @@ class CatalogController
     {
         $data = $r->validate(['zone_id' => 'nullable|uuid']);
         return $this->visible()
-            ->when($data['zone_id'] ?? null, fn ($q, $zone) => $q->where('zone_id', $zone))
+            ->when($data['zone_id'] ?? null, fn ($q, $zone) => $q->whereIn('zone_id', \App\Services\Zones::family($zone)))
             ->orderBy('trade_name')->get(['id', 'owner_id', 'trade_name', 'address', 'zone_id'])
             ->map(fn ($p) => $p->only(['id', 'trade_name', 'address', 'zone_id']) + ['rating' => $this->rating($p->owner_id)]);
     }
@@ -45,7 +45,7 @@ class CatalogController
             'id' => $provider->id,
             'trade_name' => $provider->trade_name,
             'address' => $provider->address,
-            'delivery_fee' => config('pricing.delivery_fee'),
+            'delivery_fee' => \App\Services\Zones::deliveryFee($provider->zone_id),
             'rating' => $this->rating($provider->owner_id),
             'comments' => DB::table('reviews')->where('target_id', $provider->owner_id)->whereNotNull('comment')
                 ->orderByDesc('id')->limit(10)->get(['id', 'rating', 'comment']),

@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -5,8 +6,9 @@ import { errorMessage } from '../auth/auth.service';
 import { CatalogService, Item } from '../catalog.service';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
-  templateUrl: './my-catalog.html', styleUrl: './my-catalog.css',
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink],
+  templateUrl: './my-catalog.html',
+  styleUrl: './my-catalog.css',
 })
 export class MyCatalog {
   private catalog = inject(CatalogService);
@@ -28,11 +30,14 @@ export class MyCatalog {
     this.catalog.mine().subscribe({ next: l => this.items.set(l), error: e => this.error.set(errorMessage(e)) });
   }
 
-  edit(item?: Item) {
+edit(item?: Item) {
     this.editing.set(item?.id ?? '');
-    this.form.reset(item ? { ...item, description: item.description ?? '' } : undefined);
+    this.form.reset(
+      item
+        ? { ...item, description: item.description ?? '' }
+        : { name: '', description: '', price: 500, delay_hours: 48, active: true },
+    );
   }
-
   submit() {
     this.busy.set(true);
     this.error.set('');

@@ -92,6 +92,7 @@ class AccountsTest extends TestCase
         $courier = $this->signup('LIVREUR', '781234567', ['vehicle_type' => 'moto']);
         $this->as($courier)->patchJson('/api/livreur/availability', ['available' => true])->assertForbidden();
         $id = CourierProfile::first()->id;
+        \Illuminate\Support\Facades\DB::table('documents')->insert(['user_id' => CourierProfile::first()->user_id, 'type' => 'piece_identite', 'path' => 'x']);
         $this->as($this->admin())->postJson("/api/admin/couriers/$id/decision", ['decision' => 'approved'])->assertOk();
         $this->as($courier)->patchJson('/api/livreur/availability', ['available' => true])->assertOk()->assertJsonPath('available', true);
     }
@@ -102,6 +103,7 @@ class AccountsTest extends TestCase
         $admin = $this->admin();
         $this->as($admin)->getJson('/api/admin/pending')->assertOk()->assertJsonCount(1, 'providers');
         $id = Provider::first()->id;
+        \Illuminate\Support\Facades\DB::table('documents')->insert(['user_id' => Provider::first()->owner_id, 'type' => 'justificatif', 'path' => 'x']);
         $this->as($admin)->postJson("/api/admin/providers/$id/decision", ['decision' => 'approved'])->assertJsonPath('validation_status', 'approved');
         $this->as($admin)->postJson('/api/admin/users/'.Provider::first()->owner_id.'/suspend')->assertNoContent();
         $this->as($owner)->getJson('/api/pressing/me')->assertUnauthorized();

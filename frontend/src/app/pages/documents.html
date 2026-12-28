@@ -1,0 +1,87 @@
+<section class="docs-shell" aria-labelledby="docs-title">
+  <div class="docs-inner">
+    <header class="topbar">
+      <a class="back-btn" routerLink="/" aria-label="Retour à l’accueil">
+        <span aria-hidden="true">←</span>
+      </a>
+      <h1 id="docs-title" class="topbar-title">Mes documents</h1>
+      <span class="count-pill" aria-live="polite">
+        {{ sent().length }}/{{ types().length }}
+      </span>
+    </header>
+
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="status-strip">
+        <div class="status-copy">
+          <p class="status-title">
+            {{ completionPercent() === 100 ? 'Dossier complet' : 'Conformité du compte' }}
+          </p>
+          <p class="status-sub">JPG, PNG ou PDF · 2 Mo max · Accès admin uniquement</p>
+        </div>
+        <span class="status-pct">{{ completionPercent() }}%</span>
+      </div>
+
+      @if (types().length) {
+        <div class="progress-track" role="progressbar"
+             [attr.aria-valuenow]="completionPercent()"
+             aria-valuemin="0"
+             aria-valuemax="100">
+          <div class="progress-fill" [style.width.%]="completionPercent()"></div>
+        </div>
+      }
+
+      @if (error()) {
+        <p class="error" role="alert" aria-live="assertive">{{ error() }}</p>
+      }
+
+      @if (types().length) {
+        <div class="docs-list" role="list">
+          @for (t of types(); track t.id) {
+            @let isSent = sent().includes(t.id);
+            <article class="doc-row" role="listitem" [class.is-sent]="isSent">
+              <div class="doc-row-head">
+                <span class="doc-badge" aria-hidden="true">
+                  @if (isSent) {
+                    <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6zM14 3v5h6" /></svg>
+                  }
+                </span>
+
+                <div class="doc-info">
+                  <h2 class="doc-title">{{ t.label }}</h2>
+                  <span class="doc-meta">{{ isSent ? 'Pièce enregistrée' : 'Requis pour validation' }}</span>
+                </div>
+
+                <span class="doc-pill" [class.is-sent]="isSent">
+                  {{ isSent ? 'Envoyé' : 'À envoyer' }}
+                </span>
+              </div>
+
+              <div class="upload-bar">
+                <label class="upload-btn" [for]="'doc-' + t.id">
+                  <span>{{ isSent ? 'Remplacer' : 'Importer un fichier' }}</span>
+                  <span class="upload-arrow" aria-hidden="true">↑</span>
+                </label>
+                <input
+                  [id]="'doc-' + t.id"
+                  class="file-input"
+                  #file
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  (change)="send(t.id, file)"
+                />
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <p class="empty-title">Aucun document requis pour le moment.</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>

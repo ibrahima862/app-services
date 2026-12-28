@@ -1,33 +1,191 @@
-<p><a routerLink="/pressings">Tous les pressings</a></p>
-@if (data(); as p) {
-  <h1>{{ p.trade_name }}</h1>
-  <p>{{ p.address }} @if (p.rating) { · ★ {{ p.rating }} }</p>
-  @for (c of p.comments; track c.id) { <p>★ {{ c.rating }} · {{ c.comment }}</p> }
-  @for (s of p.services; track s.id) {
-<article class="card">
-    <label><span>{{ s.name }} · {{ s.price }} FCFA · {{ s.delay_hours }} h</span>
-      @if (isClient()) { <input type="number" min="0" max="100" placeholder="Quantité" (input)="setQuantity(s.id, $any($event.target).value)"> }
-    </label>
-  </article>
-} @empty { <p>Aucune prestation disponible.</p> }
-  @if (isClient()) {
-    <label>Aller
-      <select (change)="inbound.set($any($event.target).value)">
-        <option value="pickup">Collecte à domicile</option><option value="dropoff">Je dépose au pressing</option>
-      </select>
-    </label>
-    <label>Retour
-      <select (change)="outbound.set($any($event.target).value)">
-        <option value="delivery">Livraison à domicile</option><option value="collect">Je retire au pressing</option>
-      </select>
-    </label>
-    @if (needsAddress()) {
-      <label>Adresse et point de repère <input (input)="address.set($any($event.target).value)"></label>
-    }
-    <p><strong>Total : {{ total() }} FCFA</strong> (dont livraison {{ fee() }} FCFA)</p>
-    <button [disabled]="busy() || !items().length || (needsAddress() && !address().trim())" (click)="order()">Commander</button>
-  } @else {
-    <p><a routerLink="/connexion">Connectez-vous avec un compte client</a> pour commander.</p>
-  }
-}
-@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+<section class="detail-shell" aria-labelledby="pressing-name">
+  <div class="detail-inner">
+    <header class="topbar">
+      <a class="back-btn" routerLink="/pressings" aria-label="Retour aux pressings">
+        <span aria-hidden="true">←</span>
+      </a>
+      <h1 id="pressing-name" class="topbar-title">
+        {{ data()?.trade_name || 'Atelier' }}
+      </h1>
+      @if (data()?.rating; as rating) {
+        <span class="rating-pill tabnum" [attr.aria-label]="'Note ' + rating + ' sur 5'">
+          <span class="star" aria-hidden="true">★</span>
+          <span>{{ rating }}</span>
+        </span>
+      } @else {
+        <span class="topbar-spacer" aria-hidden="true"></span>
+      }
+    </header>
+
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      @if (error()) {
+        <div class="error" role="alert" aria-live="assertive">
+          <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+          </svg>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      @if (data(); as p) {
+        <div class="sheet-head">
+          <div class="atelier-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M4 21V9l8-6 8 6v12zM10 21v-6h4v6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="atelier-meta">
+            <p class="sheet-kicker">Atelier · Pressing vérifié</p>
+            <p class="address">{{ p.address }}</p>
+          </div>
+        </div>
+
+        <div class="detail-layout">
+          <div class="detail-main">
+            <section class="group" aria-labelledby="services-title">
+              <div class="group-head">
+                <h2 id="services-title">Prestations</h2>
+                <span class="group-count tabnum">{{ p.services.length }}</span>
+              </div>
+
+              <div class="services-list">
+                @for (s of p.services; track s.id) {
+                  <article class="service-row">
+                    <div class="service-info">
+                      <strong class="service-name">{{ s.name }}</strong>
+                      <div class="service-meta tabnum">
+                        <span class="service-price">{{ s.price | number: '1.0-0' }} FCFA</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{{ s.delay_hours }} h</span>
+                      </div>
+                    </div>
+
+                    @if (isClient()) {
+                      <label class="qty-field">
+                        <span class="sr-only">Quantité pour {{ s.name }}</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          inputmode="numeric"
+                          placeholder="0"
+                          class="tabnum"
+                          (input)="setQuantity(s.id, $any($event.target).value)"
+                        />
+                      </label>
+                    }
+                  </article>
+                } @empty {
+                  <p class="empty-copy">Aucune prestation disponible.</p>
+                }
+              </div>
+            </section>
+
+            @if (p.comments?.length) {
+              <section class="group" aria-labelledby="reviews-title">
+                <div class="group-head">
+                  <h2 id="reviews-title">Avis clients</h2>
+                  <span class="group-count tabnum">{{ p.comments.length }}</span>
+                </div>
+
+                <div class="reviews-list">
+                  @for (c of p.comments; track c.id) {
+                    <article class="review-item">
+                      <div class="review-score tabnum">
+                        <span class="star" aria-hidden="true">★</span>
+                        <span>{{ c.rating }} / 5</span>
+                      </div>
+                      <p class="review-text">{{ c.comment }}</p>
+                    </article>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+
+          <aside class="order-card" aria-label="Récapitulatif et commande">
+            <div class="group-head">
+              <h2>Commande</h2>
+              @if (isClient()) {
+                <span class="badge-count tabnum">{{ items().length }} ligne(s)</span>
+              }
+            </div>
+
+            @if (isClient()) {
+              <div class="order-body">
+                <div class="logistics-grid">
+                  <label class="field">
+                    <span>Aller</span>
+                    <div class="select-wrap">
+                      <select (change)="inbound.set($any($event.target).value)">
+                        <option value="pickup">Collecte à domicile</option>
+                        <option value="dropoff">Je dépose au pressing</option>
+                      </select>
+                    </div>
+                  </label>
+
+                  <label class="field">
+                    <span>Retour</span>
+                    <div class="select-wrap">
+                      <select (change)="outbound.set($any($event.target).value)">
+                        <option value="delivery">Livraison à domicile</option>
+                        <option value="collect">Je retire au pressing</option>
+                      </select>
+                    </div>
+                  </label>
+                </div>
+
+                @if (needsAddress()) {
+                  <label class="field">
+                    <span>Adresse et point de repère</span>
+                    <input
+                      type="text"
+                      placeholder="Ex. Quartier, rue, repère visible"
+                      (input)="address.set($any($event.target).value)"
+                    />
+                  </label>
+                }
+
+                <div class="summary-box">
+                  <div class="summary-row tabnum">
+                    <span>Livraison</span>
+                    <span>{{ fee() | number: '1.0-0' }} FCFA</span>
+                  </div>
+                  <div class="summary-row total tabnum">
+                    <strong>Total</strong>
+                    <strong>{{ total() | number: '1.0-0' }} FCFA</strong>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-primary"
+                  [disabled]="busy() || !items().length || (needsAddress() && !address().trim())"
+                  (click)="order()"
+                >
+                  {{ busy() ? 'Validation…' : 'Commander' }}
+                </button>
+              </div>
+            } @else {
+              <div class="auth-box">
+                <p class="empty-copy">
+                  <a routerLink="/connexion">Connectez-vous avec un compte client</a> pour commander.
+                </p>
+              </div>
+            }
+          </aside>
+        </div>
+      } @else {
+        <div class="loading-state" role="status" aria-live="polite">
+          <div class="vague-points" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="sr-only">Chargement de l’atelier…</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>

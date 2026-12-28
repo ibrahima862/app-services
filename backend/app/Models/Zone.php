@@ -9,4 +9,5 @@ class Zone extends Model
     use HasUuids;
 
     protected $fillable = ['name','type','parent_id','active'];
+    protected $casts = ['active' => 'boolean'];
 }

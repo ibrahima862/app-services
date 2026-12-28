@@ -1,21 +1,34 @@
 <p><a routerLink="/">Accueil</a></p>
 <h1>Comptes à valider</h1>
 @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
 <h2>Paiements Wave à vérifier</h2>
 @for (p of payments(); track p.id) {
-  <p>{{ p.number }} · <strong>{{ p.amount }} FCFA</strong> · {{ p.reference }}</p>
-  <button (click)="decidePayment(p.id, 'CONFIRMED')">Reçu dans Wave</button>
-  <button (click)="decidePayment(p.id, 'REJECTED')">Introuvable</button>
+  <article class="card">
+    <p>{{ p.number }} · <strong>{{ p.amount }} FCFA</strong> · {{ p.reference }}</p>
+    <button (click)="decidePayment(p.id, 'CONFIRMED')">Reçu dans Wave</button>
+    <button (click)="decidePayment(p.id, 'REJECTED')">Introuvable</button>
+  </article>
 } @empty { <p>Aucun.</p> }
+
 <h2>Pressings</h2>
 @for (p of providers(); track p.id) {
-  <p>{{ p.trade_name }} · {{ p.address }}</p>
-  <button (click)="decide('providers', p.id, 'approved')">Approuver</button>
-  <button (click)="decide('providers', p.id, 'rejected')">Refuser</button>
+  <article class="card">
+    <p><strong>{{ p.trade_name }}</strong> · {{ p.address }}<br>{{ p.full_name }} · {{ p.phone }}</p>
+    <button (click)="show(p.owner_id)">Voir les documents</button>
+    @for (f of files()[p.owner_id]; track f.url) { <p><a [href]="f.url" [download]="f.name">Télécharger : {{ f.label }}</a></p> }
+    <button (click)="decide('providers', p.id, 'approved')">Approuver</button>
+    <button (click)="decide('providers', p.id, 'rejected')">Refuser</button>
+  </article>
 } @empty { <p>Aucun.</p> }
+
 <h2>Livreurs</h2>
 @for (c of couriers(); track c.id) {
-  <p>{{ c.vehicle_type }} {{ c.plate }}</p>
-  <button (click)="decide('couriers', c.id, 'approved')">Approuver</button>
-  <button (click)="decide('couriers', c.id, 'rejected')">Refuser</button>
+  <article class="card">
+    <p><strong>{{ c.full_name }}</strong> · {{ c.phone }}<br>{{ c.vehicle_type }} {{ c.plate }}</p>
+    <button (click)="show(c.user_id)">Voir les documents</button>
+    @for (f of files()[c.user_id]; track f.url) { <p><a [href]="f.url" [download]="f.name">Télécharger : {{ f.label }}</a></p> }
+    <button (click)="decide('couriers', c.id, 'approved')">Approuver</button>
+    <button (click)="decide('couriers', c.id, 'rejected')">Refuser</button>
+  </article>
 } @empty { <p>Aucun.</p> }

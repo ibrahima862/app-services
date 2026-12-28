@@ -4,9 +4,9 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { errorMessage } from '../auth/auth.service';
 import { Job, OrderService } from '../order.service';
-
+import { DecimalPipe } from '@angular/common';
 @Component({
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, DecimalPipe],
   templateUrl: './missions.html', styleUrl: './missions.css',
 })
 export class Missions {

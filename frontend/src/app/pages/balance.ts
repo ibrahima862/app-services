@@ -2,9 +2,9 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../auth/auth.service';
 import { Entry, FinanceService } from '../finance.service';
-
+import { DecimalPipe } from '@angular/common';
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, DecimalPipe],
   templateUrl: './balance.html', styleUrl: './balance.css',
 })
 export class Balance {

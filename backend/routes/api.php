@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, FulfilmentController as F, MissionController as M, OrderController as O, FinanceController as Fi, FeedbackController as Fb, UnblockController as U, PaymentController as P};
+use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, FulfilmentController as F, MissionController as M, OrderController as O, FinanceController as Fi, FeedbackController as Fb, UnblockController as U, AdminController as Ad, DocumentController as D, PaymentController as P};
 use App\Http\Middleware\EnsureActive;
 use App\Models\Zone;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +20,8 @@ Route::middleware('throttle:auth')->prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
     Route::get('me', [Auth::class, 'me']);
     Route::post('logout', [Auth::class, 'logout']);
+    Route::get('documents', [D::class, 'mine']);
+    Route::post('documents', [D::class, 'store']);
     Route::get('account/balance', [Fi::class, 'mine']);
     Route::get('orders/{order}/feedback', [Fb::class, 'show']);
     Route::post('orders/{order}/reviews', [Fb::class, 'review']);
@@ -63,6 +65,15 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
     Route::middleware('role:ADMIN')->prefix('admin')->group(function () {
         Route::get('disputes', [Fb::class, 'disputes']);
         Route::post('disputes/{dispute}/resolve', [Fb::class, 'resolve'])->whereNumber('dispute');
+        Route::get('users/{user}/documents', [D::class, 'ofUser']);
+        Route::get('documents/{document}', [D::class, 'download'])->whereNumber('document');
+        Route::get('users', [Ad::class, 'users']);
+        Route::post('users/{user}/reactivate', [Ad::class, 'reactivate']);
+        Route::get('settings', [Ad::class, 'settings']);
+        Route::put('settings', [Ad::class, 'saveSettings']);
+        Route::get('zones', [Ad::class, 'zones']);
+        Route::post('zones', [Ad::class, 'addZone']);
+        Route::put('zones/{zone}', [Ad::class, 'updateZone']);
         Route::get('locked', [U::class, 'locked']);
         Route::post('missions/{mission}/unlock', [U::class, 'unlockMission']);
         Route::post('orders/{order}/unlock', [U::class, 'unlockOrder']);

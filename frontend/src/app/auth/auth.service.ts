@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { tap } from 'rxjs';
 
-export interface Zone { id: string; name: string; type: string; }
+export interface Zone { id: string; name: string; type: string; parent_id: string | null; }
 export interface Me { user: { full_name: string; phone: string }; roles: string[]; }
 interface Session { token: string; roles: string[]; }
 
@@ -15,6 +15,8 @@ export class AuthService {
   get token() { return localStorage.getItem('token'); }
   clear() { localStorage.removeItem('token'); }
 
+  forgot(data: object) { return this.http.post('/api/auth/forgot', data); }
+  reset(data: object) { return this.http.post('/api/auth/reset', data); }
   zones() { return this.http.get<Zone[]>('/api/zones'); }
   register(data: object) { return this.http.post('/api/auth/register', data); }
   me() { return this.http.get<Me>('/api/me'); }

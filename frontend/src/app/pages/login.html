@@ -1,9 +1,93 @@
-<h1>Connexion</h1>
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <label>Téléphone <input formControlName="phone" type="tel"></label>
-  <label>Mot de passe <input formControlName="password" type="password"></label>
-  
-  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-  <button [disabled]="form.invalid || busy()">Se connecter</button>
-</form>
-<p><a routerLink="/inscription">Créer un compte</a></p>
+<section class="auth-shell" aria-labelledby="login-title">
+  <aside class="auth-pane" aria-hidden="true">
+    <img class="auth-bg-img" src="/assets/market.jpeg" alt="" loading="eager" decoding="async" />
+    <div class="auth-overlay"></div>
+    <div class="auth-pattern"></div>
+
+    <div class="auth-pane-inner">
+      <div class="auth-brand">
+        <span class="auth-mark"></span>
+        <span>Marketplace</span>
+      </div>
+
+      <div class="auth-statement">
+        <p class="auth-eyebrow">Accès compte</p>
+        <p class="auth-lead">Un seul point d’entrée pour vos demandes, ateliers et suivis.</p>
+      </div>
+
+      <div class="auth-meta">
+        <span>Connexion sécurisée</span>
+        <span>Web &amp; mobile</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <header class="auth-header">
+        <p class="auth-kicker">Espace membre</p>
+        <h1 id="login-title">Connexion</h1>
+        <p class="auth-subtitle">Entrez votre numéro de téléphone pour accéder à votre espace.</p>
+      </header>
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="login-phone">Téléphone</label>
+          <input
+            id="login-phone"
+            formControlName="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="77 000 00 00"
+            class="tabnum"
+            [attr.aria-invalid]="form.controls['phone'].invalid && form.controls['phone'].touched ? 'true' : null"
+          />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="login-password">Mot de passe</label>
+            <a class="link-subtle" routerLink="/mot-de-passe-oublie">Mot de passe oublié ?</a>
+          </div>
+          <input
+            id="login-password"
+            formControlName="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            [attr.aria-invalid]="form.controls['password'].invalid && form.controls['password'].touched ? 'true' : null"
+          />
+        </div>
+
+        @if (error()) {
+          <div class="error" role="alert" aria-live="assertive">
+            <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+            </svg>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <button class="btn-submit" type="submit" [disabled]="form.invalid || busy()">
+          @if (busy()) {
+            <span class="vague-points" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span>Connexion…</span>
+          } @else {
+            <span>Se connecter</span>
+          }
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        <span>Nouveau sur la plateforme ?</span>
+        <a class="link-primary" routerLink="/inscription">Créer un compte</a>
+      </footer>
+    </div>
+  </main>
+</section>

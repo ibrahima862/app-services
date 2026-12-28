@@ -37,7 +37,7 @@ class OrderController
         ], $data['items']);
         $subtotal = array_sum(array_map(fn ($i) => $i['unit_price'] * $i['quantity'], $items));
         $legs = (int) ($data['inbound_mode'] === 'pickup') + (int) ($data['outbound_mode'] === 'delivery');
-        $fee = $legs * config('pricing.delivery_fee');
+        $fee = $legs * \App\Services\Zones::deliveryFee($provider->zone_id);
         abort_unless($subtotal + $fee === (int) $data['expected_total'], 409, 'Les prix ont changé. Rechargez la page.');
 
         $order = DB::transaction(function () use ($r, $data, $provider, $items, $subtotal, $fee, $legs) {
@@ -47,7 +47,8 @@ class OrderController
                 'inbound_mode' => $data['inbound_mode'], 'outbound_mode' => $data['outbound_mode'],
                 'address' => $legs ? $data['address'] : null,
                 'subtotal' => $subtotal, 'delivery_fee' => $fee, 'total' => $subtotal + $fee,
-                'commission_rate' => config('pricing.commission_rate'),
+                'commission_rate' => \App\Services\Settings::get('commission_rate'),
+                'delivery_commission_rate' => \App\Services\Settings::get('delivery_commission_rate'),
             ]);
             DB::table('order_items')->insert(array_map(fn ($i) => $i + ['order_id' => $order->id], $items));
             $order->record($r->user());

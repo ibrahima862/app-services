@@ -12,7 +12,7 @@ class AuthController
     public function register(Request $r, Otp $otp)
     {
         $r->merge(['phone' => Phone::normalize((string) $r->input('phone'))]);
-        $zone = Rule::exists('zones', 'id')->where('active', true);
+        $zone = Rule::exists('zones', 'id')->where('active', true)->whereNot('type', 'region');
         $data = $r->validate([
             'role' => 'required|in:CLIENT,PRESSING,LIVREUR',
             'full_name' => 'required|string|max:120',
