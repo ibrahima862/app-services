@@ -61,8 +61,15 @@ class FulfilmentTest extends TestCase
         $code = $this->as($this->client)->getJson('/api/orders')->json('0.pickup_code');
         $this->assertNull($this->as($this->owner)->getJson('/api/pressing/orders')->json('0.pickup_code'));
         $url = "/api/pressing/orders/$order->id/handover";
+        $this->as($this->owner)->postJson($url, ['code' => $code])->assertStatus(409);
+        \App\Models\Payment::create(['order_id' => $order->id, 'method' => 'cash', 'status' => 'PENDING', 'amount' => 3000]);
         $this->as($this->owner)->postJson($url, ['code' => $code === '1111' ? '2222' : '1111'])->assertStatus(422);
         $this->as($this->owner)->postJson($url, ['code' => $code])->assertOk()->assertJsonPath('status', 'COMPLETED');
+        $this->as($this->owner)->getJson('/api/account/balance')->assertJsonPath('balance', 1800 - 3000);
+        $admin = $this->user('ADMIN');
+        $pay = "/api/admin/users/{$this->owner->id}/settlements";
+        $this->as($admin)->postJson($pay, ['amount' => 5000, 'reference' => 'R1'])->assertStatus(422);
+        $this->as($admin)->postJson($pay, ['amount' => 1200, 'reference' => 'R2'])->assertOk()->assertJsonPath('balance', 0);
     }
 
     public function test_return_delivery_completes_the_order(): void

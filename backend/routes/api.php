@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, FulfilmentController as F, MissionController as M, OrderController as O, PaymentController as P};
+use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, FulfilmentController as F, MissionController as M, OrderController as O, FinanceController as Fi, FeedbackController as Fb, UnblockController as U, PaymentController as P};
 use App\Http\Middleware\EnsureActive;
 use App\Models\Zone;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +20,10 @@ Route::middleware('throttle:auth')->prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
     Route::get('me', [Auth::class, 'me']);
     Route::post('logout', [Auth::class, 'logout']);
+    Route::get('account/balance', [Fi::class, 'mine']);
+    Route::get('orders/{order}/feedback', [Fb::class, 'show']);
+    Route::post('orders/{order}/reviews', [Fb::class, 'review']);
+    Route::post('orders/{order}/disputes', [Fb::class, 'dispute']);
     Route::get('pressing/me', [A::class, 'pressing'])->middleware('role:PRESSING');
     Route::middleware('role:PRESSING')->prefix('pressing/services')->group(function () {
         Route::get('/', [C::class, 'mine']);
@@ -40,6 +44,8 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::post('pressing/orders/{order}/status', [F::class, 'advance']);
         Route::post('pressing/orders/{order}/handover', [F::class, 'handToClient']);
         Route::post('pressing/missions/{mission}/handover', [M::class, 'handover']);
+        Route::post('pressing/missions/{mission}/release', [U::class, 'remove']);
+        Route::post('pressing/missions/{mission}/reschedule', [U::class, 'reschedule']);
         Route::get('pressing/orders', [O::class, 'received']);
         Route::post('pressing/orders/{order}/decision', [O::class, 'decide']);
     });
@@ -50,10 +56,18 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::post('missions/{mission}/apply', [M::class, 'apply']);
         Route::post('missions/{mission}/collect', [M::class, 'collect']);
         Route::post('missions/{mission}/deliver', [M::class, 'deliver']);
+        Route::post('missions/{mission}/withdraw', [U::class, 'withdraw']);
     });
     Route::patch('livreur/availability', [A::class, 'availability'])->middleware('role:LIVREUR');
 
     Route::middleware('role:ADMIN')->prefix('admin')->group(function () {
+        Route::get('disputes', [Fb::class, 'disputes']);
+        Route::post('disputes/{dispute}/resolve', [Fb::class, 'resolve'])->whereNumber('dispute');
+        Route::get('locked', [U::class, 'locked']);
+        Route::post('missions/{mission}/unlock', [U::class, 'unlockMission']);
+        Route::post('orders/{order}/unlock', [U::class, 'unlockOrder']);
+        Route::get('finances', [Fi::class, 'overview']);
+        Route::post('users/{user}/settlements', [Fi::class, 'settle']);
         Route::get('payments', [P::class, 'toCheck']);
         Route::post('payments/{payment}/decision', [P::class, 'decide']);
         Route::get('pending', [A::class, 'pending']);

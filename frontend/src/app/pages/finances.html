@@ -1,0 +1,13 @@
+<p><a routerLink="/">Accueil</a></p>
+<h1>Finances</h1>
+<p>Commissions sur les commandes terminées : <strong>{{ commission() }} FCFA</strong></p>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+@for (a of accounts(); track a.id) {
+  <article class="card">
+  <p>{{ a.full_name }} · {{ a.phone }}<br>
+    <strong>{{ a.balance > 0 ? 'Vous lui devez ' + a.balance : 'Vous doit ' + -a.balance }} FCFA</strong></p>
+  <label>Montant transféré <input #amount type="number" min="1" (input)="0"></label>
+  <label>Identifiant de la transaction Wave <input #ref (input)="0"></label>
+  <button [disabled]="!amount.value || !ref.value.trim()" (click)="settle(a.id, amount.value, ref.value.trim())">Enregistrer</button>
+</article>
+} @empty { <p>Aucun solde en attente.</p> }

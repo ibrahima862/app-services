@@ -38,6 +38,9 @@ class FulfilmentController
         $this->owns($r, $order);
         $code = $r->validate(['code' => 'required|digits:4'])['code'];
         abort_unless($order->status === 'READY' && $order->outbound_mode === 'collect', 409, 'Retrait impossible.');
+        $paid = DB::table('payments')->where('order_id', $order->id)
+            ->where(fn ($q) => $q->where('status', 'CONFIRMED')->orWhere('method', 'cash'))->exists();
+        abort_unless($paid, 409, 'En attente du paiement du client.');
         abort_unless(Order::where('id', $order->id)->where('code_attempts', '<', 5)->increment('code_attempts'),
             429, 'Code bloqué. Contactez l’administrateur.');
         abort_unless(hash_equals($order->pickup_code, $code), 422, 'Code incorrect.');
@@ -50,6 +53,7 @@ class FulfilmentController
             $changed = Order::where('id', $order->id)->where('status', $from)->update(['status' => $to] + $extra);
             abort_unless($changed, 409, 'Étape impossible pour cette commande.');
             $order->refresh()->record($r->user());
+            \App\Services\Ledger::settle($order);
             return $order;
         });
     }

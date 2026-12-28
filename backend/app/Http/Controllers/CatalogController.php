@@ -34,7 +34,8 @@ class CatalogController
         $data = $r->validate(['zone_id' => 'nullable|uuid']);
         return $this->visible()
             ->when($data['zone_id'] ?? null, fn ($q, $zone) => $q->where('zone_id', $zone))
-            ->orderBy('trade_name')->get(['id', 'trade_name', 'address', 'zone_id']);
+            ->orderBy('trade_name')->get(['id', 'owner_id', 'trade_name', 'address', 'zone_id'])
+            ->map(fn ($p) => $p->only(['id', 'trade_name', 'address', 'zone_id']) + ['rating' => $this->rating($p->owner_id)]);
     }
 
     public function show(Provider $provider)
@@ -45,8 +46,17 @@ class CatalogController
             'trade_name' => $provider->trade_name,
             'address' => $provider->address,
             'delivery_fee' => config('pricing.delivery_fee'),
+            'rating' => $this->rating($provider->owner_id),
+            'comments' => DB::table('reviews')->where('target_id', $provider->owner_id)->whereNotNull('comment')
+                ->orderByDesc('id')->limit(10)->get(['id', 'rating', 'comment']),
             'services' => Service::where('provider_id', $provider->id)->where('active', true)->orderBy('name')->get(),
         ];
+    }
+
+    private function rating(string $userId): ?float
+    {
+        $average = DB::table('reviews')->where('target_id', $userId)->avg('rating');
+        return $average === null ? null : round((float) $average, 1);
     }
 
     /** Seuls les pressings approuvés, au compte actif, sont publics. */

@@ -24,6 +24,7 @@ class OrderController
         $provider = Provider::where('id', $data['provider_id'])->where('validation_status', 'approved')
             ->whereIn('owner_id', User::where('status', 'active')->select('id'))->first();
         abort_unless($provider, 422, 'Pressing indisponible.');
+        abort_if(\App\Services\Ledger::overDebt($provider->owner_id), 422, 'Ce pressing ne prend pas de commandes pour le moment.');
 
         // Les prix viennent toujours de la base, jamais du navigateur.
         $services = Service::where('provider_id', $provider->id)->where('active', true)
@@ -75,6 +76,7 @@ class OrderController
     public function decide(Request $r, Order $order)
     {
         abort_unless($order->provider_id === $this->providerId($r), 404);
+        \Illuminate\Support\Facades\Artisan::call('orders:expire');
         $data = $r->validate([
             'decision' => 'required|in:ACCEPTED,REFUSED',
             'reason' => 'nullable|required_if:decision,REFUSED|string|max:255',
@@ -139,9 +141,10 @@ class OrderController
         $data['applications'] = $m->status !== 'PUBLISHED' ? [] : DB::table('applications')
             ->join('users', 'users.id', '=', 'applications.courier_id')
             ->join('courier_profiles', 'courier_profiles.user_id', '=', 'users.id')
-            ->where('mission_id', $m->id)
+            ->where('mission_id', $m->id)->where('applications.status', 'PENDING')
             ->get(['applications.id', 'users.id as courier_id', 'full_name', 'vehicle_type'])
             ->map(fn ($a) => (array) $a + [
+                'rating' => ($avg = DB::table('reviews')->where('target_id', $a->courier_id)->avg('rating')) === null ? null : round((float) $avg, 1),
                 'completed' => Mission::where('courier_id', $a->courier_id)->where('status', 'DELIVERED')->count(),
             ]);
         return $data;

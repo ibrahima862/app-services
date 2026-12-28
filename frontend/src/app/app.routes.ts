@@ -7,6 +7,10 @@ import { Register } from './pages/register';
 import { Verify } from './pages/verify';
 
 import { Missions } from './pages/missions';
+import { Balance } from './pages/balance';
+import { Finances } from './pages/finances';
+import { Disputes } from './pages/disputes';
+import { FeedbackPage } from './pages/feedback';
 import { Orders } from './pages/orders';
 import { MyCatalog } from './pages/my-catalog';
 import { PressingDetail } from './pages/pressing-detail';
@@ -25,6 +29,10 @@ export const routes: Routes = [
   { path: 'mes-commandes', component: Orders, canActivate: [loggedIn] },
   { path: 'commandes-recues', component: Orders, canActivate: [loggedIn], data: { pressing: true } },
   { path: 'missions', component: Missions, canActivate: [loggedIn] },
+  { path: 'solde', component: Balance, canActivate: [loggedIn] },
+  { path: 'finances', component: Finances, canActivate: [loggedIn] },
+  { path: 'commandes/:id/avis', component: FeedbackPage, canActivate: [loggedIn] },
+  { path: 'reclamations', component: Disputes, canActivate: [loggedIn] },
   { path: 'connexion', component: Login },
   { path: 'inscription', component: Register },
   { path: 'verification', component: Verify },

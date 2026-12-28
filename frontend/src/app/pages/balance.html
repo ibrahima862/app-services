@@ -1,0 +1,9 @@
+<p><a routerLink="/">Accueil</a></p>
+<h1>Mon solde</h1>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+@if (data(); as d) {
+  <p><strong>{{ d.balance >= 0 ? 'La plateforme vous doit ' + d.balance : 'Vous devez à la plateforme ' + -d.balance }} FCFA</strong></p>
+  @for (e of d.entries; track e.id) {
+    <article class="card"><p>{{ labels[e.type] }} {{ e.number }} : {{ e.amount }} FCFA</p></article>
+  }
+}

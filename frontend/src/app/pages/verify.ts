@@ -5,16 +5,7 @@ import { AuthService, errorMessage } from '../auth/auth.service';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
-  template: `
-    <h1>Vérifier mon numéro</h1>
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <label>Téléphone <input formControlName="phone" type="tel"></label>
-      <label>Mot de passe <input formControlName="password" type="password"></label>
-      <label>Code reçu <input formControlName="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-      <button [disabled]="form.invalid || busy()">Valider</button>
-    </form>
-    <p><a routerLink="/inscription">Recommencer pour recevoir un nouveau code</a></p>`,
+  templateUrl: './verify.html', styleUrl: './verify.css',
 })
 export class Verify {
   private auth = inject(AuthService);

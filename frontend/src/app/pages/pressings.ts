@@ -5,15 +5,7 @@ import { CatalogService, Pressing } from '../catalog.service';
 
 @Component({
   imports: [RouterLink],
-  template: `
-    <p><a routerLink="/">Accueil</a></p>
-    <h1>Pressings</h1>
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-    @if (list(); as items) {
-      @for (p of items; track p.id) {
-        <p><a [routerLink]="['/pressings', p.id]">{{ p.trade_name }}</a><br>{{ p.address }}</p>
-      } @empty { <p>Aucun pressing disponible pour le moment.</p> }
-    }`,
+  templateUrl: './pressings.html', styleUrl: './pressings.css',
 })
 export class Pressings {
   list = signal<Pressing[] | null>(null);

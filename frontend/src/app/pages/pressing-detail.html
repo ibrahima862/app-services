@@ -1,0 +1,33 @@
+<p><a routerLink="/pressings">Tous les pressings</a></p>
+@if (data(); as p) {
+  <h1>{{ p.trade_name }}</h1>
+  <p>{{ p.address }} @if (p.rating) { · ★ {{ p.rating }} }</p>
+  @for (c of p.comments; track c.id) { <p>★ {{ c.rating }} · {{ c.comment }}</p> }
+  @for (s of p.services; track s.id) {
+<article class="card">
+    <label><span>{{ s.name }} · {{ s.price }} FCFA · {{ s.delay_hours }} h</span>
+      @if (isClient()) { <input type="number" min="0" max="100" placeholder="Quantité" (input)="setQuantity(s.id, $any($event.target).value)"> }
+    </label>
+  </article>
+} @empty { <p>Aucune prestation disponible.</p> }
+  @if (isClient()) {
+    <label>Aller
+      <select (change)="inbound.set($any($event.target).value)">
+        <option value="pickup">Collecte à domicile</option><option value="dropoff">Je dépose au pressing</option>
+      </select>
+    </label>
+    <label>Retour
+      <select (change)="outbound.set($any($event.target).value)">
+        <option value="delivery">Livraison à domicile</option><option value="collect">Je retire au pressing</option>
+      </select>
+    </label>
+    @if (needsAddress()) {
+      <label>Adresse et point de repère <input (input)="address.set($any($event.target).value)"></label>
+    }
+    <p><strong>Total : {{ total() }} FCFA</strong> (dont livraison {{ fee() }} FCFA)</p>
+    <button [disabled]="busy() || !items().length || (needsAddress() && !address().trim())" (click)="order()">Commander</button>
+  } @else {
+    <p><a routerLink="/connexion">Connectez-vous avec un compte client</a> pour commander.</p>
+  }
+}
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }

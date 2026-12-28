@@ -1,0 +1,19 @@
+<p><a routerLink="/">Accueil</a></p>
+<h1>Avis et réclamation</h1>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+@if (data(); as d) {
+  @for (t of d.targets; track t.id) {
+    <p><strong>{{ t.name }}</strong></p>
+    @if (t.rated) { <p>Merci, votre note est enregistrée.</p> } @else {
+      <label>Note
+        <select #rating><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select>
+      </label>
+      <label>Commentaire <input #comment></label>
+      <button (click)="run(service.review(id, t.id, rating.value, comment.value))">Envoyer la note</button>
+    }
+  }
+  <h2>Signaler un problème</h2>
+  @for (x of d.disputes; track x.id) { <p>{{ x.reason }}<br>{{ x.resolution ?? 'En cours de traitement' }}</p> }
+  <label>Décrivez le problème (10 caractères minimum) <input #reason (input)="0"></label>
+  <button [disabled]="reason.value.trim().length < 10" (click)="run(service.dispute(id, reason.value.trim()))">Envoyer la réclamation</button>
+}

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 export interface Order {
   id: string; number: string; status: 'SENT' | 'ACCEPTED' | 'REFUSED' | 'CANCELLED' | 'RECEIVED'
-    | 'CHECKING' | 'CLEANING' | 'IRONING' | 'CLEANED' | 'READY' | 'COMPLETED';
+    | 'CHECKING' | 'CLEANING' | 'IRONING' | 'CLEANED' | 'READY' | 'COMPLETED' | 'EXPIRED';
   pickup_code: string | null;
   payment: { method: 'wave' | 'cash'; status: 'PENDING' | 'DECLARED' | 'CONFIRMED' | 'REJECTED' } | null;
   wave_link: string | null;
@@ -13,7 +13,7 @@ export interface Order {
   mission: {
     id: string; leg: 'PICKUP' | 'RETURN'; status: MissionStatus; code?: string | null;
     courier: { name: string; phone: string } | null; item_count: number | null;
-    applications?: { id: string; full_name: string; vehicle_type: string; completed: number }[];
+    applications?: { id: string; full_name: string; vehicle_type: string; completed: number; rating: number | null }[];
   } | null;
   items: { name: string; quantity: number; unit_price: number }[];
 }
@@ -22,7 +22,7 @@ export type MissionStatus = 'PUBLISHED' | 'ASSIGNED' | 'COLLECTED' | 'DELIVERED'
 export interface Job {
   id: string; leg: 'PICKUP' | 'RETURN'; number: string; status: MissionStatus; scheduled_at: string; net: number; applied?: boolean;
   pressing_name: string; pressing_address: string;
-  client_name?: string; client_phone?: string; client_address?: string;
+  client_name?: string; client_phone?: string; client_address?: string; cash_to_collect?: number | null; order_id: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -54,4 +54,9 @@ export class OrderService {
   pay(id: string, method: 'wave' | 'cash', reference = '') { return this.http.post(`/api/orders/${id}/payment`, { method, reference }); }
   paymentsToCheck() { return this.http.get<{ id: string; number: string; amount: number; reference: string }[]>('/api/admin/payments'); }
   decidePayment(id: string, decision: string) { return this.http.post(`/api/admin/payments/${id}/decision`, { decision }); }
+  withdraw(id: string, reason: string) { return this.http.post(`/api/livreur/missions/${id}/withdraw`, { reason }); }
+  removeCourier(id: string, reason: string) { return this.http.post(`/api/pressing/missions/${id}/release`, { reason }); }
+  reschedule(id: string, scheduled_at: string) { return this.http.post(`/api/pressing/missions/${id}/reschedule`, { scheduled_at }); }
+  locked() { return this.http.get<{ id: string; number: string; kind: string }[]>('/api/admin/locked'); }
+  unlock(kind: string, id: string) { return this.http.post(`/api/admin/${kind}/${id}/unlock`, {}); }
 }

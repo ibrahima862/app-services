@@ -6,23 +6,7 @@ import { CatalogService, Item } from '../catalog.service';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
-  template: `
-    <p><a routerLink="/">Accueil</a></p>
-    <h1>Mon catalogue</h1>
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <label>Prestation <input formControlName="name"></label>
-      <label>Description <input formControlName="description"></label>
-      <label>Prix (FCFA) <input type="number" formControlName="price"></label>
-      <label>Délai (heures) <input type="number" formControlName="delay_hours"></label>
-      <label>Disponible <input type="checkbox" formControlName="active"></label>
-      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-      <button [disabled]="form.invalid || busy()">{{ editing() ? 'Enregistrer' : 'Ajouter' }}</button>
-      @if (editing()) { <button type="button" (click)="edit()">Annuler</button> }
-    </form>
-    @for (s of items(); track s.id) {
-      <p><strong>{{ s.name }}</strong> · {{ s.price }} FCFA · {{ s.delay_hours }} h · {{ s.active ? 'disponible' : 'indisponible' }}</p>
-      <button type="button" (click)="edit(s)">Modifier</button>
-    }`,
+  templateUrl: './my-catalog.html', styleUrl: './my-catalog.css',
 })
 export class MyCatalog {
   private catalog = inject(CatalogService);

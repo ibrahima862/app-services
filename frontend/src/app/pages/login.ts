@@ -5,16 +5,7 @@ import { AuthService, errorMessage } from '../auth/auth.service';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
-  template: `
-    <h1>Connexion</h1>
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <label>Téléphone <input formControlName="phone" type="tel"></label>
-      <label>Mot de passe <input formControlName="password" type="password"></label>
-      
-      @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-      <button [disabled]="form.invalid || busy()">Se connecter</button>
-    </form>
-    <p><a routerLink="/inscription">Créer un compte</a></p>`,
+  templateUrl: './login.html', styleUrl: './login.css',
 })
 export class Login {
   private auth = inject(AuthService);

@@ -87,6 +87,7 @@ class MissionController
     public function apply(Request $r, Mission $mission)
     {
         abort_unless($this->eligible($r->user()->id), 403, 'Vous devez être approuvé et disponible.');
+        abort_if(\App\Services\Ledger::overDebt($r->user()->id), 403, 'Réglez vos commissions avant de postuler.');
         $zone = DB::table('orders')->join('providers', 'providers.id', '=', 'orders.provider_id')
             ->where('orders.id', $mission->order_id)->value('providers.zone_id');
         abort_unless($zone === $this->profile($r)->zone_id, 404);
@@ -110,6 +111,8 @@ class MissionController
                     'client_name' => $open ? $m->client_name : null,
                     'client_phone' => $open ? $m->client_phone : null,
                     'client_address' => $open ? $m->client_address : null,
+                    'cash_to_collect' => $open && $m->leg === 'RETURN' && DB::table('payments')
+                        ->where('order_id', $m->order_id)->where('method', 'cash')->exists() ? $m->total : null,
                 ];
             });
     }
@@ -146,6 +149,7 @@ class MissionController
             $order = Order::findOrFail($mission->order_id);
             $order->update(['status' => 'COMPLETED']);
             $order->record($r->user());
+            \App\Services\Ledger::settle($order);
         });
         return $mission;
     }
@@ -175,14 +179,14 @@ class MissionController
         return Mission::query()->join('orders', 'orders.id', '=', 'missions.order_id')
             ->join('providers', 'providers.id', '=', 'orders.provider_id')
             ->join('users', 'users.id', '=', 'orders.client_id')
-            ->select('missions.*', 'orders.number', 'orders.address as client_address', 'providers.trade_name',
+            ->select('missions.*', 'orders.number', 'orders.total', 'orders.address as client_address', 'providers.trade_name',
                 'providers.address as pressing_address', 'users.full_name as client_name', 'users.phone as client_phone');
     }
 
     private function summary(Mission $m): array
     {
         return [
-            'id' => $m->id, 'leg' => $m->leg, 'number' => $m->number, 'status' => $m->status, 'scheduled_at' => $m->scheduled_at,
+            'id' => $m->id, 'order_id' => $m->order_id, 'leg' => $m->leg, 'number' => $m->number, 'status' => $m->status, 'scheduled_at' => $m->scheduled_at,
             'net' => $m->fee - $m->commission, 'pressing_name' => $m->trade_name, 'pressing_address' => $m->pressing_address,
         ];
     }

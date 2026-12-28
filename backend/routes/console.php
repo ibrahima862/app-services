@@ -3,6 +3,22 @@ use App\Models\User;
 use App\Services\Phone;
 use Illuminate\Support\Facades\Artisan;
 
+// Reprend les commandes terminées avant l'installation du suivi des soldes.
+Artisan::command('ledger:backfill', function () {
+    \App\Models\Order::where('status', 'COMPLETED')->get()->each(fn ($o) => \App\Services\Ledger::settle($o));
+    $this->info('Soldes à jour.');
+});
+
+Artisan::command('orders:expire', function () {
+    $stale = \App\Models\Order::where('status', 'SENT')->where('created_at', '<', now()->subMinutes(config('pricing.expire_minutes', 720)))->get();
+    foreach ($stale as $order) {
+        if (\App\Models\Order::where('id', $order->id)->where('status', 'SENT')->update(['status' => 'EXPIRED'])) {
+            $order->refresh()->record(User::findOrFail($order->client_id));
+        }
+    }
+});
+\Illuminate\Support\Facades\Schedule::command('orders:expire')->everyMinute();
+
 Artisan::command('admin:create {phone} {name}', function (string $phone, string $name) {
     $phone = Phone::normalize($phone);
     $password = (string) $this->secret('Mot de passe (12 caractères minimum)');

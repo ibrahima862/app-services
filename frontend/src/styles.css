@@ -1,10 +1,18 @@
-body { margin: 0; background: #f4f7f8; color: #132a33; font-family: system-ui, sans-serif; }
-main { max-width: 390px; margin: 0 auto; padding: 24px 20px; }
-form { display: flex; flex-direction: column; gap: 14px; }
-label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
-input, select, button { min-height: 48px; border-radius: 12px; font: inherit; padding: 0 14px; }
-input, select { border: 1px solid #b9c8ce; background: #fff; }
-button { border: 0; background: #0b4f6c; color: #fff; font-weight: 700; cursor: pointer; }
-button:disabled { opacity: .5; }
-a { color: #0b4f6c; }
-.error { color: #a11d1d; }
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/700.css';
+
+:root { --primary: #0b4f6c; --accent: #a44a12; --ground: #f4f7f8; --surface: #fff; --line: #d8e2e6; --text: #132a33; --muted: #50626b; }
+body { margin: 0; background: var(--ground); color: var(--text); font-family: Manrope, system-ui, sans-serif; line-height: 1.45; }
+h1 { font-size: 26px; margin: 8px 0 16px; }
+h2 { font-size: 17px; margin: 24px 0 8px; }
+a { color: var(--primary); font-weight: 700; }
+form { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+label { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; font-weight: 700; font-size: 14px; }
+input, select { min-height: 48px; box-sizing: border-box; border: 1px solid #b9c8ce; border-radius: 12px; padding: 0 14px; background: var(--surface); color: var(--text); font: inherit; }
+input[type='checkbox'] { width: 24px; min-height: 24px; }
+button { min-height: 48px; margin: 4px 8px 4px 0; padding: 0 18px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.card p { margin: 6px 0; }
+.error { color: #a11d1d; font-weight: 700; }

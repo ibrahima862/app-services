@@ -7,40 +7,7 @@ import { Job, OrderService } from '../order.service';
 
 @Component({
   imports: [RouterLink, DatePipe],
-  template: `
-    <p><a routerLink="/">Accueil</a></p>
-    <h1>Missions</h1>
-    @if (me(); as c) {
-      @if (c.validation_status === 'approved') {
-        <p>Vous êtes <strong>{{ c.available ? 'disponible' : 'indisponible' }}</strong></p>
-        <button (click)="run(service.setAvailable(!c.available))">{{ c.available ? 'Me rendre indisponible' : 'Me rendre disponible' }}</button>
-      } @else { <p>Votre compte doit être approuvé par l’administrateur.</p> }
-    }
-    <button (click)="load()">Actualiser</button>
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-
-    <h2>Disponibles</h2>
-    @for (j of open(); track j.id) {
-      <p><strong>{{ j.pressing_name }}</strong> · {{ j.leg === 'PICKUP' ? 'collecte' : 'livraison retour' }}<br>{{ j.scheduled_at | date: 'dd/MM HH:mm' : 'UTC' }} · {{ j.net }} FCFA net</p>
-      <button [disabled]="j.applied" (click)="run(service.apply(j.id))">{{ j.applied ? 'Candidature envoyée' : 'Postuler' }}</button>
-    } @empty { <p>Aucune mission.</p> }
-
-    <h2>Mes missions</h2>
-    @for (j of mine(); track j.id) {
-      <p><strong>{{ j.number }}</strong> · {{ j.net }} FCFA · {{ labels[j.status] }}<br>
-        @if (j.client_address) { Client : {{ j.client_name }} · {{ j.client_phone }}, {{ j.client_address }}<br> }
-        Pressing : {{ j.pressing_name }}, {{ j.pressing_address }}</p>
-      @if (j.leg === 'PICKUP' && j.status === 'ASSIGNED') {
-        <label>Code du client <input #code inputmode="numeric" maxlength="4" (input)="0"></label>
-        <label>Nombre de vêtements <input #count type="number" min="1" (input)="0"></label>
-        <button [disabled]="!code.value || !count.value" (click)="run(service.collect(j.id, code.value, count.value))">Confirmer la collecte</button>
-      }
-      @if (j.leg === 'RETURN' && j.status === 'ASSIGNED') { <p>Retirez les vêtements au pressing, qui confirmera la remise.</p> }
-      @if (j.leg === 'RETURN' && j.status === 'COLLECTED') {
-        <label>Code du client <input #delivery inputmode="numeric" maxlength="4" (input)="0"></label>
-        <button [disabled]="!delivery.value" (click)="run(service.deliver(j.id, delivery.value))">Confirmer la livraison</button>
-      }
-    } @empty { <p>Aucune mission attribuée.</p> }`,
+  templateUrl: './missions.html', styleUrl: './missions.css',
 })
 export class Missions {
   service = inject(OrderService);

@@ -1,0 +1,14 @@
+<p><a routerLink="/">Accueil</a></p>
+<h1>Codes bloqués</h1>
+@for (c of locked(); track c.id) {
+  <p>{{ c.number }}</p><button (click)="unlock(c.kind, c.id)">Générer un nouveau code</button>
+} @empty { <p>Aucun.</p> }
+<h1>Réclamations</h1>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+@for (d of list(); track d.id) {
+  <article class="card">
+  <p><strong>{{ d.number }}</strong> · {{ d.full_name }} · {{ d.phone }}<br>{{ d.reason }}</p>
+  <label>Décision <input #answer (input)="0"></label>
+  <button [disabled]="!answer.value.trim()" (click)="resolve(d.id, answer.value.trim())">Clore</button>
+</article>
+} @empty { <p>Aucune réclamation ouverte.</p> }

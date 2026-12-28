@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 export interface Item { id: string; name: string; description: string | null; price: number; delay_hours: number; active: boolean; }
-export interface Pressing { id: string; trade_name: string; address: string; }
+export interface Pressing { id: string; trade_name: string; address: string; rating?: number | null; comments?: { id: number; rating: number; comment: string }[]; }
 export interface Courier { id: string; vehicle_type: string; plate: string | null; }
 
 @Injectable({ providedIn: 'root' })

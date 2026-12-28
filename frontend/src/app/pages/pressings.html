@@ -1,0 +1,10 @@
+<p><a routerLink="/">Accueil</a></p>
+<h1>Pressings</h1>
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+@if (list(); as items) {
+  @for (p of items; track p.id) {
+<article class="card">
+    <p><a [routerLink]="['/pressings', p.id]">{{ p.trade_name }}</a> @if (p.rating) { · ★ {{ p.rating }} }<br>{{ p.address }}</p>
+  </article>
+} @empty { <p>Aucun pressing disponible pour le moment.</p> }
+}
