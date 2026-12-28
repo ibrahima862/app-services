@@ -6,6 +6,7 @@ import { Login } from './pages/login';
 import { Register } from './pages/register';
 import { Verify } from './pages/verify';
 
+import { Orders } from './pages/orders';
 import { MyCatalog } from './pages/my-catalog';
 import { PressingDetail } from './pages/pressing-detail';
 import { Pressings } from './pages/pressings';
@@ -20,6 +21,8 @@ export const routes: Routes = [
   { path: 'pressings/:id', component: PressingDetail },
   { path: 'mon-catalogue', component: MyCatalog, canActivate: [loggedIn] },
   { path: 'validations', component: Validations, canActivate: [loggedIn] },
+  { path: 'mes-commandes', component: Orders, canActivate: [loggedIn] },
+  { path: 'commandes-recues', component: Orders, canActivate: [loggedIn], data: { pressing: true } },
   { path: 'connexion', component: Login },
   { path: 'inscription', component: Register },
   { path: 'verification', component: Verify },

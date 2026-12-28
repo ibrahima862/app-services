@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C};
+use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, OrderController as O};
 use App\Http\Middleware\EnsureActive;
 use App\Models\Zone;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +25,15 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::get('/', [C::class, 'mine']);
         Route::post('/', [C::class, 'store']);
         Route::put('{service}', [C::class, 'update']);
+    });
+    Route::middleware('role:CLIENT')->group(function () {
+        Route::get('orders', [O::class, 'mine']);
+        Route::post('orders', [O::class, 'store']);
+        Route::post('orders/{order}/cancel', [O::class, 'cancel']);
+    });
+    Route::middleware('role:PRESSING')->group(function () {
+        Route::get('pressing/orders', [O::class, 'received']);
+        Route::post('pressing/orders/{order}/decision', [O::class, 'decide']);
     });
     Route::patch('livreur/availability', [A::class, 'availability'])->middleware('role:LIVREUR');
 

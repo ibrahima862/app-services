@@ -9,7 +9,7 @@ export interface Courier { id: string; vehicle_type: string; plate: string | nul
 export class CatalogService {
   private http = inject(HttpClient);
   pressings(zone: string) { return this.http.get<Pressing[]>('/api/pressings', { params: zone ? { zone_id: zone } : {} }); }
-  pressing(id: string) { return this.http.get<Pressing & { services: Item[] }>(`/api/pressings/${id}`); }
+  pressing(id: string) { return this.http.get<Pressing & { services: Item[]; delivery_fee: number }>(`/api/pressings/${id}`); }
   mine() { return this.http.get<Item[]>('/api/pressing/services'); }
   save(id: string, data: object) {
     return id ? this.http.put(`/api/pressing/services/${id}`, data) : this.http.post('/api/pressing/services', data);

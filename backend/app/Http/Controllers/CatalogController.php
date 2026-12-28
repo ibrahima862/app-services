@@ -44,6 +44,7 @@ class CatalogController
             'id' => $provider->id,
             'trade_name' => $provider->trade_name,
             'address' => $provider->address,
+            'delivery_fee' => config('pricing.delivery_fee'),
             'services' => Service::where('provider_id', $provider->id)->where('active', true)->orderBy('name')->get(),
         ];
     }
