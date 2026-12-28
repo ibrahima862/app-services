@@ -1,0 +1,165 @@
+<section class="page" aria-labelledby="settings-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Administration</p>
+      <h1 id="settings-title">Réglages</h1>
+      <p class="subtitle">Paramétrez les commissions, les seuils financiers et la couverture géographique.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (message()) {
+    <div class="status-banner" role="status" aria-live="polite">
+      <svg class="status-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>{{ message() }}</span>
+    </div>
+  }
+
+  <div class="settings-layout">
+    <!-- 1. PARAMÈTRES GLOBAUX -->
+    <section class="settings-card" aria-labelledby="global-title">
+      <div class="card-head">
+        <h2 id="global-title">Paramètres globaux</h2>
+      </div>
+
+      <form class="settings-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="group-box">
+          <h3 class="group-title">Commissions</h3>
+          <div class="fields-grid">
+            <div class="field">
+              <label for="cfg-commission">Commission sur les prestations (%)</label>
+              <input id="cfg-commission" class="tabnum" type="number" formControlName="commission_rate" />
+            </div>
+
+            <div class="field">
+              <label for="cfg-delivery-commission">Commission sur les livraisons (%)</label>
+              <input id="cfg-delivery-commission" class="tabnum" type="number" formControlName="delivery_commission_rate" />
+            </div>
+          </div>
+        </div>
+
+        <div class="group-box">
+          <h3 class="group-title">Tarifs &amp; seuils</h3>
+          <div class="fields-grid">
+            <div class="field">
+              <label for="cfg-fee">Prix d’un trajet par défaut (FCFA)</label>
+              <input id="cfg-fee" class="tabnum" type="number" formControlName="delivery_fee" />
+            </div>
+
+            <div class="field">
+              <label for="cfg-debt">Dette maximale (FCFA)</label>
+              <input id="cfg-debt" class="tabnum" type="number" formControlName="debt_cap" />
+            </div>
+          </div>
+        </div>
+
+        <div class="group-box">
+          <h3 class="group-title">Exploitation</h3>
+          <div class="field">
+            <label for="cfg-expire">Expiration d’une commande sans réponse (minutes)</label>
+            <input id="cfg-expire" class="tabnum" type="number" formControlName="expire_minutes" />
+          </div>
+        </div>
+
+        <button class="btn-primary" type="submit" [disabled]="form.invalid">Enregistrer</button>
+      </form>
+    </section>
+
+    <!-- 2. ZONES GÉOGRAPHIQUES (FEUILLE YANGO SUR MOBILE) -->
+    <section class="zones-sheet" aria-labelledby="zones-title">
+      <div class="sheet-head">
+        <h2 id="zones-title">Zones</h2>
+        <span class="count-pill tabnum">{{ regions().length }} régions</span>
+      </div>
+
+      <div class="field zone-picker">
+        <label for="zone-select">Choisir une zone</label>
+        <select id="zone-select" (change)="selected.set($any($event.target).value)">
+          <option value="">—</option>
+          @for (r of regions(); track r.id) {
+            <optgroup [label]="r.name">
+              <option [value]="r.id">Toute la région</option>
+              @for (z of inside(r.id); track z.id) {
+                <option [value]="z.id">{{ z.name }} ({{ z.type }})</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </div>
+
+      @if (zone(); as z) {
+        <article class="zone-editor" [class.is-inactive]="!z.active">
+          <div class="zone-top">
+            <strong class="zone-name">{{ z.name }}</strong>
+            <span class="zone-badge" [class.is-inactive]="!z.active">
+              {{ z.active ? 'Active' : 'Désactivée' }}
+            </span>
+          </div>
+
+          <div class="field">
+            <label [for]="'zone-fee-' + z.id">Prix du trajet (vide : prix hérité)</label>
+            <input
+              [id]="'zone-fee-' + z.id"
+              class="tabnum"
+              #fee
+              type="number"
+              [value]="z.delivery_fee ?? ''"
+              placeholder="Prix hérité"
+            />
+          </div>
+
+          <div class="zone-actions">
+            <button class="btn-primary" type="button" (click)="update(z, z.active, fee.value)">
+              Enregistrer le prix
+            </button>
+            <button
+              type="button"
+              [class.btn-danger]="z.active"
+              [class.btn-soft]="!z.active"
+              (click)="update(z, !z.active, fee.value)"
+            >
+              {{ z.active ? 'Désactiver' : 'Activer' }}
+            </button>
+          </div>
+
+          @if (z.type === 'departement' || z.type === 'commune') {
+            <div class="subzone-box">
+              <div class="field">
+                <label [for]="'subzone-' + z.id">
+                  Ajouter {{ z.type === 'departement' ? 'une commune' : 'un quartier' }}
+                </label>
+                <input
+                  [id]="'subzone-' + z.id"
+                  #name
+                  type="text"
+                  placeholder="Nom…"
+                  (input)="0"
+                />
+              </div>
+
+              <button
+                class="btn-secondary"
+                type="button"
+                [disabled]="!name.value.trim()"
+                (click)="add(z.id, name.value.trim()); name.value = ''"
+              >
+                Ajouter
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </section>
+  </div>
+</section>

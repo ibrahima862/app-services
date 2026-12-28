@@ -1,0 +1,57 @@
+<section class="page" aria-labelledby="pressings-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Annuaire</p>
+      <h1 id="pressings-title">Pressings</h1>
+      <p class="subtitle">Choisissez un établissement selon votre zone pour découvrir ses tarifs.</p>
+    </div>
+
+    @if (list(); as items) {
+      <span class="count-pill tabnum">{{ items.length }}</span>
+    }
+  </header>
+
+  <div class="filter-bar">
+    <div class="field">
+      <label for="zone-filter">Zone</label>
+      <select id="zone-filter" (change)="filter($any($event.target).value)">
+        <option value="">Tout le Sénégal</option>
+        @for (z of zones(); track z.id) {
+          <option [value]="z.id">{{ z.name }} ({{ z.type }})</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (list(); as items) {
+    <section class="directory-sheet" aria-label="Liste des pressings">
+      <div class="cards-grid">
+        @for (p of items; track p.id) {
+          <article class="pressing-card">
+            <a class="card-link" [routerLink]="['/pressings', p.id]">
+              <div class="card-top">
+                <strong class="pressing-name">{{ p.trade_name }}</strong>
+                @if (p.rating) {
+                  <span class="rating-pill tabnum">★ {{ p.rating }}</span>
+                }
+              </div>
+              <p class="pressing-address">{{ p.address }}</p>
+            </a>
+          </article>
+        } @empty {
+          <p class="empty-state">Aucun pressing disponible pour le moment.</p>
+        }
+      </div>
+    </section>
+  }
+</section>

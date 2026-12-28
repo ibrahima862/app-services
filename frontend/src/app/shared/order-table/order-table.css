@@ -1,0 +1,168 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+}
+
+.tabnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.order-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  color: var(--ink, #0f172a);
+}
+
+.order-table thead th {
+  padding: 0.72rem 0.95rem;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted, #64748b);
+  background: #fafaf8;
+  border-bottom: 1px solid var(--line, #e2e8f0);
+  white-space: nowrap;
+}
+
+.order-table thead th.col-num {
+  text-align: right;
+}
+
+.order-table tbody tr {
+  border-bottom: 1px solid var(--line, #e2e8f0);
+  transition: background-color 0.14s ease;
+}
+
+.order-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.order-table tbody tr:hover {
+  background: #fafaf8;
+}
+
+.order-table tbody td {
+  padding: 0.78rem 0.95rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cell-num {
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.cell-date {
+  color: var(--muted, #64748b);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  background: var(--accent-soft, #e6f1f6);
+  color: var(--accent, #0b4f6c);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.cell-total {
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.empty-cell {
+  padding: 1.4rem 1rem !important;
+  text-align: center !important;
+  color: var(--muted, #64748b);
+  font-size: 0.86rem;
+}
+
+/* ── MOBILE YANGO : LIGNES TACTILES COMPACTES ── */
+@media (max-width: 639px) {
+  .order-table thead {
+    display: none;
+  }
+
+  .order-table tbody {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .order-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.65rem;
+    padding: 0.72rem 0.8rem;
+    border-radius: 14px;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #e2e8f0);
+    touch-action: manipulation;
+  }
+
+  .order-table tbody tr:hover {
+    background: var(--surface, #ffffff);
+    border-color: var(--accent-border, rgba(11, 79, 108, 0.28));
+  }
+
+  .order-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .cell-num {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 0.9rem;
+  }
+
+  .cell-total {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 0.9rem;
+  }
+
+  .cell-status {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+
+  .cell-date {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    text-align: right;
+    font-size: 0.78rem;
+  }
+
+  .order-table tbody tr:has(.empty-cell) {
+    display: block;
+    padding: 0.35rem;
+    background: transparent;
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-table tbody tr {
+    transition: none;
+  }
+}

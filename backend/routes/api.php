@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, FulfilmentController as F, MissionController as M, OrderController as O, FinanceController as Fi, FeedbackController as Fb, UnblockController as U, AdminController as Ad, DocumentController as D, PaymentController as P};
+use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, FulfilmentController as F, MissionController as M, OrderController as O, FinanceController as Fi, FeedbackController as Fb, UnblockController as U, AdminController as Ad, DocumentController as D, DashboardController as Db, PaymentController as P};
 use App\Http\Middleware\EnsureActive;
 use App\Models\Zone;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +48,7 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::post('pressing/missions/{mission}/handover', [M::class, 'handover']);
         Route::post('pressing/missions/{mission}/release', [U::class, 'remove']);
         Route::post('pressing/missions/{mission}/reschedule', [U::class, 'reschedule']);
+        Route::get('pressing/dashboard', [Db::class, 'pressing']);
         Route::get('pressing/orders', [O::class, 'received']);
         Route::post('pressing/orders/{order}/decision', [O::class, 'decide']);
     });
@@ -67,6 +68,7 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::post('disputes/{dispute}/resolve', [Fb::class, 'resolve'])->whereNumber('dispute');
         Route::get('users/{user}/documents', [D::class, 'ofUser']);
         Route::get('documents/{document}', [D::class, 'download'])->whereNumber('document');
+        Route::get('dashboard', [Db::class, 'admin']);
         Route::get('users', [Ad::class, 'users']);
         Route::post('users/{user}/reactivate', [Ad::class, 'reactivate']);
         Route::get('settings', [Ad::class, 'settings']);

@@ -1,0 +1,94 @@
+<section class="auth-shell" aria-labelledby="forgot-title">
+  <aside class="auth-pane" aria-hidden="true">
+    <div class="pane-content">
+      <span class="pane-badge">Pressing Sénégal</span>
+      <h2 class="pane-title">Récupération rapide et sécurisée.</h2>
+      <p class="pane-copy">
+        Recevez un code à usage unique par SMS pour définir un nouveau mot de passe en quelques secondes.
+      </p>
+    </div>
+  </aside>
+
+  <div class="auth-main">
+    <div class="auth-sheet">
+      <header class="auth-head">
+        <p class="kicker">Sécurité du compte</p>
+        <h1 id="forgot-title">Mot de passe oublié</h1>
+        <p class="subtitle">Saisissez votre numéro de téléphone pour recevoir un code de vérification.</p>
+      </header>
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="field">
+          <label for="fp-phone">Téléphone</label>
+          <input
+            id="fp-phone"
+            formControlName="phone"
+            type="tel"
+            autocomplete="tel"
+            placeholder="77 000 00 00"
+          />
+        </div>
+
+        @if (sent()) {
+          <div class="info-banner" role="status">
+            <svg class="info-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8h.01" stroke-linecap="round" />
+            </svg>
+            <span>Si ce numéro existe, un code a été envoyé. Il est valable 10 minutes.</span>
+          </div>
+
+          <div class="field">
+            <label for="fp-code">Code reçu</label>
+            <input
+              id="fp-code"
+              class="tabnum code-input"
+              formControlName="code"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              placeholder="000000"
+            />
+          </div>
+
+          <div class="field">
+            <label for="fp-password">Nouveau mot de passe (8 caractères minimum)</label>
+            <input
+              id="fp-password"
+              formControlName="password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="••••••••"
+            />
+          </div>
+        }
+
+        @if (error()) {
+          <div class="error" role="alert" aria-live="assertive">
+            <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+            </svg>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || busy()">
+          @if (busy()) {
+            <span class="vague-points" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Traitement…</span>
+          } @else {
+            <span>{{ sent() ? 'Changer le mot de passe' : 'Recevoir un code' }}</span>
+          }
+        </button>
+      </form>
+
+      <footer class="auth-foot">
+        <a class="back-link" routerLink="/connexion">
+          <span aria-hidden="true">←</span>
+          <span>Retour à la connexion</span>
+        </a>
+      </footer>
+    </div>
+  </div>
+</section>

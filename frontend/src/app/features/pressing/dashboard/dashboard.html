@@ -1,0 +1,107 @@
+<section class="page" aria-labelledby="dashboard-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Espace pressing</p>
+      <h1 id="dashboard-title">Tableau de bord</h1>
+      <p class="subtitle">Suivi de votre chiffre d’affaires, des commandes et de vos livraisons.</p>
+    </div>
+    <a class="head-action" routerLink="/pressing/commandes">
+      <span>Voir les commandes</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (stats(); as s) {
+    @if (s.validation_status !== 'approved') {
+      <div class="notice" role="status">
+        <span class="notice-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <div class="notice-body">
+          <strong>Compte en attente de validation</strong>
+          <p>
+            Votre compte n’est pas encore approuvé.
+            <a class="link-primary" routerLink="/documents">Vérifiez vos documents</a>.
+          </p>
+        </div>
+      </div>
+    }
+
+    <div class="kpi-grid">
+      <app-stat-card label="Chiffre d’affaires (terminées)" [value]="s.revenue" unit="FCFA" />
+      <app-stat-card label="Commissions prélevées" [value]="s.commissions" unit="FCFA" />
+      <app-stat-card
+        [label]="s.balance >= 0 ? 'La plateforme vous doit' : 'Vous devez'"
+        [value]="s.balance >= 0 ? s.balance : -s.balance"
+        unit="FCFA"
+      />
+      <app-stat-card label="Livraisons effectuées" [value]="s.deliveries" />
+    </div>
+
+    <section class="section" aria-labelledby="todo-title">
+      <div class="section-head">
+        <h2 id="todo-title">À traiter</h2>
+      </div>
+
+      <a class="todo-card" routerLink="/pressing/commandes">
+        <div class="todo-left">
+          <span class="todo-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 5h6m-6 4h6m-7 4h8M6 3h12a1 1 0 0 1 1 1v16l-3.5-2-2.5 2-2.5-2L7 20V4a1 1 0 0 1 1-1Z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <div class="todo-copy">
+            <strong>Commandes en attente de réponse</strong>
+            <span>Appuyer pour consulter et accepter</span>
+          </div>
+        </div>
+        <div class="todo-right">
+          <span class="todo-badge tabnum" [class.has-items]="(s.by_status['SENT'] ?? 0) > 0">
+            {{ s.by_status['SENT'] ?? 0 }}
+          </span>
+          <span class="todo-arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="section" aria-labelledby="status-title">
+      <div class="section-head">
+        <h2 id="status-title">Commandes par statut</h2>
+      </div>
+
+      <div class="chips">
+        @for (e of statuses(s.by_status); track e[0]) {
+          <span class="chip">
+            <span class="chip-label">{{ labels[e[0]] }}</span>
+            <strong class="chip-count tabnum">{{ e[1] }}</strong>
+          </span>
+        } @empty {
+          <p class="empty-inline">Aucune commande pour le moment.</p>
+        }
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="recent-title">
+      <div class="section-head">
+        <h2 id="recent-title">Dernières commandes</h2>
+        <a class="link-subtle" routerLink="/pressing/commandes">Tout voir</a>
+      </div>
+
+      <div class="table-sheet">
+        <app-order-table [orders]="s.recent" />
+      </div>
+    </section>
+  }
+</section>

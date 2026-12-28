@@ -1,0 +1,88 @@
+<section class="page" aria-labelledby="admin-dashboard-title">
+  <header class="page-head">
+    
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (stats(); as s) {
+    <!-- BENTO KPI : TRÉSORERIE (GAUCHE) + RÉSEAU (DROITE) -->
+    <section class="kpi-bento" aria-label="Indicateurs clés">
+      <div class="finance-panel">
+        <div class="finance-hero">
+          <span class="panel-eyebrow">Volume terminé</span>
+          <strong class="hero-value tabnum">{{ s.volume }} <small>FCFA</small></strong>
+        </div>
+
+        <div class="finance-metrics">
+          <app-stat-card class="kpi-item" label="Commission" [value]="s.commission" unit="FCFA" />
+          <app-stat-card class="kpi-item" label="À encaisser" [value]="s.to_collect" unit="FCFA" />
+          <app-stat-card class="kpi-item" label="À reverser" [value]="s.to_pay" unit="FCFA" />
+        </div>
+      </div>
+
+      <div class="network-panel">
+        <span class="panel-eyebrow">Réseau &amp; opérations</span>
+        <div class="network-grid">
+          <app-stat-card class="kpi-item kpi-item--compact" label="Clients" [value]="s.clients" />
+          <app-stat-card class="kpi-item kpi-item--compact" label="Pressings" [value]="s.pressings" />
+          <app-stat-card class="kpi-item kpi-item--compact" label="Livreurs" [value]="s.couriers" />
+          <app-stat-card class="kpi-item kpi-item--compact" label="Livraisons" [value]="s.deliveries" />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section" aria-labelledby="todo-title">
+      <div class="section-head">
+        <h2 id="todo-title">À traiter</h2>
+      </div>
+
+      <div class="todo-list">
+        <a class="todo-card" routerLink="/admin/validations">
+          <span class="todo-label">Comptes à valider</span>
+          <span class="todo-badge tabnum" [class.has-items]="s.todo.validations > 0">{{ s.todo.validations }}</span>
+        </a>
+        <a class="todo-card" routerLink="/admin/validations">
+          <span class="todo-label">Paiements Wave à vérifier</span>
+          <span class="todo-badge tabnum" [class.has-items]="s.todo.payments > 0">{{ s.todo.payments }}</span>
+        </a>
+        <a class="todo-card" routerLink="/admin/reclamations">
+          <span class="todo-label">Réclamations ouvertes</span>
+          <span class="todo-badge tabnum" [class.has-items]="s.todo.disputes > 0">{{ s.todo.disputes }}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="panel-section" aria-labelledby="status-title">
+      <div class="section-head">
+        <h2 id="status-title">Commandes par statut</h2>
+      </div>
+
+      <div class="chips">
+        @for (e of statuses(s.by_status); track e[0]) {
+          <span class="chip">
+            <span class="chip-label">{{ labels[e[0]] }}</span>
+            <strong class="chip-val tabnum">{{ e[1] }}</strong>
+          </span>
+        } @empty {
+          <p class="empty-state">Aucune commande.</p>
+        }
+      </div>
+    </section>
+
+    <section class="table-sheet" aria-labelledby="recent-title">
+      <div class="sheet-head">
+        <h2 id="recent-title">Dernières commandes</h2>
+      </div>
+      <app-order-table [orders]="s.recent" />
+    </section>
+  }
+</section>

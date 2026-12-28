@@ -1,0 +1,53 @@
+<section class="page" aria-labelledby="balance-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Comptabilité</p>
+      <h1 id="balance-title">Mon solde</h1>
+      <p class="subtitle">Consultez votre position financière et l’historique des opérations.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (data(); as d) {
+    <section class="balance-hero" [class.is-debt]="d.balance < 0" aria-label="Synthèse du solde">
+      <span class="hero-label">
+        {{ d.balance >= 0 ? 'La plateforme vous doit' : 'Vous devez à la plateforme' }}
+      </span>
+      <strong class="hero-amount tabnum">
+        {{ d.balance >= 0 ? d.balance : -d.balance }} <span class="hero-unit">FCFA</span>
+      </strong>
+    </section>
+
+    <section class="ledger-sheet" aria-labelledby="ledger-title">
+      <div class="sheet-head">
+        <h2 id="ledger-title">Écritures</h2>
+        <span class="count-pill tabnum">{{ d.entries.length }}</span>
+      </div>
+
+      <div class="entries-list">
+        @for (e of d.entries; track e.id) {
+          <article class="entry-card">
+            <div class="entry-main">
+              <strong class="entry-type">{{ labels[e.type] }}</strong>
+              <span class="entry-num tabnum">{{ e.number }}</span>
+            </div>
+            <strong class="entry-amount tabnum" [class.is-negative]="e.amount < 0">
+              {{ e.amount }} FCFA
+            </strong>
+          </article>
+        } @empty {
+          <p class="empty-state">Aucune écriture enregistrée pour le moment.</p>
+        }
+      </div>
+    </section>
+  }
+</section>

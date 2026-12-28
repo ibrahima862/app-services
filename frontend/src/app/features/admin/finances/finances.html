@@ -1,0 +1,89 @@
+<section class="page" aria-labelledby="finances-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Administration</p>
+      <h1 id="finances-title">Finances</h1>
+      <p class="subtitle">Suivez les commissions acquises et enregistrez les règlements Wave.</p>
+    </div>
+
+    <span class="count-pill tabnum">{{ accounts().length }}</span>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <section class="commission-hero" aria-label="Commissions sur commandes terminées">
+    <span class="hero-label">Commissions sur les commandes terminées</span>
+    <strong class="hero-amount tabnum">{{ commission() }} <span class="hero-unit">FCFA</span></strong>
+  </section>
+
+  <section class="ledger-sheet" aria-labelledby="accounts-title">
+    <div class="sheet-head">
+      <h2 id="accounts-title">Soldes à régler</h2>
+      <span class="sheet-count tabnum">{{ accounts().length }}</span>
+    </div>
+
+    <div class="accounts-list">
+      @for (a of accounts(); track a.id) {
+        <article class="account-card" [class.is-receivable]="a.balance < 0">
+          <div class="account-summary">
+            <div class="account-identity">
+              <strong class="account-name">{{ a.full_name }}</strong>
+              <span class="account-phone tabnum">{{ a.phone }}</span>
+            </div>
+
+            <span class="balance-badge tabnum" [class.is-receivable]="a.balance < 0">
+              {{ a.balance > 0 ? 'Vous lui devez ' + a.balance : 'Vous doit ' + -a.balance }} FCFA
+            </span>
+          </div>
+
+          <div class="settle-form">
+            <div class="field">
+              <label [for]="'amt-' + a.id">Montant transféré</label>
+              <input
+                [id]="'amt-' + a.id"
+                class="tabnum"
+                #amount
+                type="number"
+                min="1"
+                inputmode="numeric"
+                placeholder="FCFA"
+                (input)="0"
+              />
+            </div>
+
+            <div class="field">
+              <label [for]="'ref-' + a.id">Identifiant de la transaction Wave</label>
+              <input
+                [id]="'ref-' + a.id"
+                class="tabnum"
+                #ref
+                type="text"
+                placeholder="Ex. T984512..."
+                (input)="0"
+              />
+            </div>
+
+            <button
+              class="btn-settle"
+              type="button"
+              [disabled]="!amount.value || !ref.value.trim()"
+              (click)="settle(a.id, amount.value, ref.value.trim())"
+            >
+              Enregistrer
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty-state">Aucun solde en attente.</p>
+      }
+    </div>
+  </section>
+</section>

@@ -1,0 +1,186 @@
+<section class="auth-shell" aria-labelledby="register-title">
+  <aside class="auth-pane" aria-hidden="true">
+    <img class="auth-bg-img" src="/assets/market.jpeg" alt="" loading="eager" decoding="async" />
+    <div class="auth-overlay"></div>
+    <div class="auth-pattern"></div>
+
+    <div class="auth-pane-inner">
+      <div class="auth-brand">
+        <span class="auth-mark"></span>
+        <span>Marketplace</span>
+      </div>
+
+      <div class="auth-statement">
+        <p class="auth-eyebrow">Nouveau compte</p>
+        <p class="auth-lead">Rejoignez la plateforme en tant que client, pressing ou livreur.</p>
+      </div>
+
+      <div class="auth-meta">
+        <span>Vérification par SMS</span>
+        <span>Web &amp; mobile</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <header class="auth-header">
+        <p class="auth-kicker">Espace membre</p>
+        <h1 id="register-title">Inscription</h1>
+        <p class="auth-subtitle">Complétez vos informations pour créer votre compte.</p>
+      </header>
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="register-role">Profil</label>
+          <select id="register-role" formControlName="role">
+            <option value="CLIENT">Client</option>
+            <option value="PRESSING">Pressing</option>
+            <option value="LIVREUR">Livreur</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="register-name">Nom complet</label>
+          <input
+            id="register-name"
+            formControlName="full_name"
+            type="text"
+            autocomplete="name"
+            placeholder="Ex. Moussa Diop"
+            [attr.aria-invalid]="form.controls['full_name'].invalid && form.controls['full_name'].touched ? 'true' : null"
+          />
+        </div>
+
+        <div class="field">
+          <label for="register-phone">Téléphone</label>
+          <input
+            id="register-phone"
+            formControlName="phone"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="77 000 00 00"
+            class="tabnum"
+            [attr.aria-invalid]="form.controls['phone'].invalid && form.controls['phone'].touched ? 'true' : null"
+          />
+        </div>
+
+        <div class="field">
+          <label for="register-email">Email (optionnel)</label>
+          <input
+            id="register-email"
+            formControlName="email"
+            type="email"
+            autocomplete="email"
+            placeholder="nom@exemple.sn"
+            [attr.aria-invalid]="form.controls['email'].invalid && form.controls['email'].touched ? 'true' : null"
+          />
+        </div>
+
+        <div class="field">
+          <label for="register-password">Mot de passe</label>
+          <input
+            id="register-password"
+            formControlName="password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Minimum 8 caractères"
+            [attr.aria-invalid]="form.controls['password'].invalid && form.controls['password'].touched ? 'true' : null"
+          />
+        </div>
+
+        @if (form.controls.role.value === 'PRESSING') {
+          <div class="role-group">
+            <p class="role-kicker">Informations pressing</p>
+
+            <div class="field">
+              <label for="register-trade">Nom commercial</label>
+              <input
+                id="register-trade"
+                formControlName="trade_name"
+                type="text"
+                placeholder="Ex. Pressing Almadies"
+              />
+            </div>
+
+            <div class="field">
+              <label for="register-address">Adresse</label>
+              <input
+                id="register-address"
+                formControlName="address"
+                type="text"
+                autocomplete="street-address"
+                placeholder="Quartier, rue ou repère"
+              />
+            </div>
+          </div>
+        }
+
+        @if (form.controls.role.value === 'LIVREUR') {
+          <div class="role-group">
+            <p class="role-kicker">Informations livreur</p>
+
+            <div class="field">
+              <label for="register-vehicle">Type de véhicule</label>
+              <select id="register-vehicle" formControlName="vehicle_type">
+                <option value="moto">Moto</option>
+                <option value="voiture">Voiture</option>
+                <option value="velo">Vélo</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="register-plate">Immatriculation</label>
+              <input
+                id="register-plate"
+                formControlName="plate"
+                type="text"
+                class="tabnum"
+                placeholder="Ex. DK-1234-AB"
+              />
+            </div>
+
+            <div class="field">
+              <label for="register-zone">Zone de livraison</label>
+              <select id="register-zone" formControlName="zone_id">
+                <option value="">Sélectionner une zone</option>
+                @for (z of zones(); track z.id) {
+                  <option [value]="z.id">{{ z.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        }
+
+        @if (error()) {
+          <div class="error" role="alert" aria-live="assertive">
+            <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+            </svg>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <button class="btn-submit" type="submit" [disabled]="form.invalid || busy()">
+          @if (busy()) {
+            <span class="vague-points" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span>Création…</span>
+          } @else {
+            <span>Créer mon compte</span>
+          }
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        <span>Déjà inscrit ?</span>
+        <a class="link-primary" routerLink="/connexion">Se connecter</a>
+      </footer>
+    </div>
+  </main>
+</section>

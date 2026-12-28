@@ -1,0 +1,105 @@
+<section class="page" aria-labelledby="catalog-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Espace pressing</p>
+      <h1 id="catalog-title">Mon catalogue</h1>
+      <p class="subtitle">Ajoutez, ajustez vos tarifs, délais et disponibilités.</p>
+    </div>
+    <span class="count-pill tabnum">{{ items().length }} prestation(s)</span>
+  </header>
+
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-head">
+      <h2>{{ editing() ? 'Modifier la prestation' : 'Nouvelle prestation' }}</h2>
+      @if (editing()) {
+        <button class="btn-ghost" type="button" (click)="edit()">Annuler</button>
+      }
+    </div>
+
+    <div class="field-grid">
+      <div class="field field-span">
+        <label for="cat-name">Prestation</label>
+        <input id="cat-name" formControlName="name" placeholder="Ex. Lavage + repassage costume" />
+      </div>
+
+      <div class="field field-span">
+        <label for="cat-desc">Description</label>
+        <input id="cat-desc" formControlName="description" placeholder="Détails, matières, options…" />
+      </div>
+
+      <div class="field">
+        <label for="cat-price">Prix (FCFA)</label>
+        <input id="cat-price" type="number" min="0" class="tabnum" formControlName="price" placeholder="2500" />
+      </div>
+
+      <div class="field">
+        <label for="cat-delay">Délai (heures)</label>
+        <input id="cat-delay" type="number" min="1" class="tabnum" formControlName="delay_hours" placeholder="24" />
+      </div>
+    </div>
+
+    <label class="toggle-row" for="cat-active">
+      <input id="cat-active" type="checkbox" formControlName="active" />
+      <span class="toggle-text">
+        <strong>Disponible</strong>
+        <span>Visible immédiatement par les clients</span>
+      </span>
+    </label>
+
+    @if (error()) {
+      <div class="error" role="alert" aria-live="assertive">
+        <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+        </svg>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button class="btn-primary" type="submit" [disabled]="form.invalid || busy()">
+        {{ editing() ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+      @if (editing()) {
+        <button class="btn-secondary" type="button" (click)="edit()">Annuler</button>
+      }
+    </div>
+  </form>
+
+  <section class="catalog-sheet" aria-label="Liste des prestations">
+    <div class="sheet-head">
+      <h2>Prestations enregistrées</h2>
+    </div>
+
+    <div class="items-list">
+      @for (s of items(); track s.id) {
+        <article class="item-card" [class.is-inactive]="!s.active">
+          <div class="item-main">
+            <div class="item-top">
+              <strong class="item-name">{{ s.name }}</strong>
+              <span class="status-pill" [class.is-off]="!s.active">
+                {{ s.active ? 'Disponible' : 'Indisponible' }}
+              </span>
+            </div>
+
+            @if (s.description) {
+              <p class="item-desc">{{ s.description }}</p>
+            }
+
+            <p class="item-meta tabnum">
+              <strong>{{ s.price }} FCFA</strong>
+              <span aria-hidden="true">·</span>
+              <span>{{ s.delay_hours }} h</span>
+            </p>
+          </div>
+
+          <button class="btn-edit" type="button" (click)="edit(s)">
+            Modifier
+          </button>
+        </article>
+      } @empty {
+        <p class="empty-state">Aucune prestation dans votre catalogue pour le moment.</p>
+      }
+    </div>
+  </section>
+</section>

@@ -1,0 +1,91 @@
+<section class="page" aria-labelledby="disputes-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Administration</p>
+      <h1 id="disputes-title">Réclamations</h1>
+      <p class="subtitle">Débloquez les codes en attente et clôturez les litiges ouverts.</p>
+    </div>
+
+    <div class="head-pills" aria-label="Compteurs">
+      <span class="count-pill tabnum">Codes : {{ locked().length }}</span>
+      <span class="count-pill is-accent tabnum">Ouvertes : {{ list().length }}</span>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <!-- 1. CODES BLOQUÉS (RAIL COMPACT / BANDEAU RAPIDE) -->
+  <section class="locked-section" aria-labelledby="locked-title">
+    <div class="section-head">
+      <h2 id="locked-title">Codes bloqués</h2>
+      <span class="mini-count tabnum">{{ locked().length }}</span>
+    </div>
+
+    <div class="locked-rail">
+      @for (c of locked(); track c.id) {
+        <article class="locked-chip">
+          <span class="locked-number tabnum">{{ c.number }}</span>
+          <button class="btn-unlock" type="button" (click)="unlock(c.kind, c.id)">
+            Générer un nouveau code
+          </button>
+        </article>
+      } @empty {
+        <p class="empty-inline">Aucun code bloqué.</p>
+      }
+    </div>
+  </section>
+
+  <!-- 2. RÉCLAMATIONS OUVERTES (FEUILLE YANGO) -->
+  <section class="disputes-sheet" aria-label="Liste des réclamations ouvertes">
+    <div class="sheet-head">
+      <h2>Dossiers ouverts</h2>
+      <span class="mini-count tabnum">{{ list().length }}</span>
+    </div>
+
+    <div class="disputes-grid">
+      @for (d of list(); track d.id) {
+        <article class="dispute-card">
+          <div class="dispute-top">
+            <strong class="dispute-number tabnum">{{ d.number }}</strong>
+            <span class="dispute-phone tabnum">{{ d.phone }}</span>
+          </div>
+
+          <p class="dispute-party">{{ d.full_name }}</p>
+          <p class="dispute-reason">{{ d.reason }}</p>
+
+          <div class="resolve-form">
+            <div class="field">
+              <label [for]="'ans-' + d.id">Décision</label>
+              <input
+                [id]="'ans-' + d.id"
+                #answer
+                type="text"
+                placeholder="Motif ou résolution…"
+                (input)="0"
+              />
+            </div>
+
+            <button
+              class="btn-resolve"
+              type="button"
+              [disabled]="!answer.value.trim()"
+              (click)="resolve(d.id, answer.value.trim())"
+            >
+              Clore
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty-state">Aucune réclamation ouverte.</p>
+      }
+    </div>
+  </section>
+</section>

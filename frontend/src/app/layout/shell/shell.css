@@ -1,0 +1,290 @@
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground, #f4f7f8);
+  color: var(--text, #132a33);
+}
+
+/* ── HEADER ──────────────────────────────────── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 3.5rem;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line, #d8e2e6);
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.burger {
+  appearance: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d8e2e6);
+  background: var(--surface, #ffffff);
+  color: var(--primary, #0b4f6c);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.burger svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--text, #132a33);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--brand-gradient, linear-gradient(135deg, #0b4f6c 0%, #543544 55%, #991b1b 100%));
+}
+
+.who {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted, #50626b);
+}
+
+.btn-login {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--primary, #0b4f6c);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn-login:hover {
+  color: #ffffff;
+  filter: brightness(1.08);
+}
+
+/* ── CORPS ───────────────────────────────────── */
+.body {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+/* ── BACKDROP MOBILE ─────────────────────────── */
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(19, 42, 51, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.nav-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── SIDEBAR (DRAWER MOBILE / FIXE DESKTOP) ──── */
+.app-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 50;
+  width: min(17.5rem, 84vw);
+  background: var(--surface, #ffffff);
+  border-right: 1px solid var(--line, #d8e2e6);
+  box-shadow: 12px 0 32px -18px rgba(19, 42, 51, 0.35);
+  transform: translateX(-100%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-nav.open {
+  transform: translateX(0);
+}
+
+.nav-inner {
+  height: 100%;
+  padding: 1rem 0.8rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+}
+
+.nav-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--crimson, #991b1b);
+}
+
+.nav-close {
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line, #d8e2e6);
+  background: var(--ground, #f4f7f8);
+  color: var(--text, #132a33);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: grid;
+  gap: 0.25rem;
+  overflow-y: auto;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.68rem 0.75rem;
+  border-radius: 12px;
+  color: var(--text, #132a33);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.nav-link:hover {
+  background: var(--ground, #f4f7f8);
+  color: var(--primary, #0b4f6c);
+}
+
+.nav-link.active {
+  background: var(--primary-soft, #e6f1f6);
+  color: var(--primary, #0b4f6c);
+  box-shadow: inset 3px 0 0 var(--crimson, #991b1b);
+}
+
+.nav-ico {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  display: grid;
+  place-items: center;
+}
+
+.nav-ico svg,
+.logout-ico {
+  width: 100%;
+  height: 100%;
+}
+
+.nav-footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line, #d8e2e6);
+}
+
+.btn-logout {
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--crimson-border, rgba(153, 27, 27, 0.28));
+  background: var(--crimson-soft, #fdf2f2);
+  color: var(--crimson, #991b1b);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: var(--crimson, #991b1b);
+  color: #ffffff;
+}
+
+.logout-ico {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── DESKTOP : SIDEBAR FIXE ──────────────────── */
+@media (min-width: 960px) {
+  .burger,
+  .nav-close,
+  .nav-backdrop {
+    display: none;
+  }
+
+  .app-nav {
+    position: static;
+    transform: none;
+    width: 15.5rem;
+    flex: none;
+    box-shadow: none;
+  }
+
+  .nav-inner {
+    position: sticky;
+    top: 3.5rem;
+    height: calc(100dvh - 3.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-nav,
+  .nav-backdrop,
+  .nav-link {
+    transition: none;
+  }
+}

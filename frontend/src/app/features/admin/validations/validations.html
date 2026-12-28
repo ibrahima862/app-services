@@ -1,0 +1,171 @@
+<section class="page" aria-labelledby="validations-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Administration</p>
+      <h1 id="validations-title">Comptes à valider</h1>
+      <p class="subtitle">Arbitrez les paiements Wave et les dossiers partenaires avant activation.</p>
+    </div>
+
+    <nav class="queue-nav" aria-label="Files en attente">
+      <a class="queue-pill" href="#wave-queue">
+        <span>Wave</span>
+        <strong class="tabnum">{{ payments().length }}</strong>
+      </a>
+      <a class="queue-pill" href="#providers-queue">
+        <span>Pressings</span>
+        <strong class="tabnum">{{ providers().length }}</strong>
+      </a>
+      <a class="queue-pill" href="#couriers-queue">
+        <span>Livreurs</span>
+        <strong class="tabnum">{{ couriers().length }}</strong>
+      </a>
+    </nav>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <div class="queues-layout">
+    <!-- 1. AUDIT FINANCIER WAVE -->
+    <section id="wave-queue" class="queue-sheet" aria-labelledby="wave-title">
+      <div class="sheet-head">
+        <h2 id="wave-title">Paiements Wave à vérifier</h2>
+        <span class="count-badge tabnum">{{ payments().length }}</span>
+      </div>
+
+      <div class="wave-list">
+        @for (p of payments(); track p.id) {
+          <article class="wave-row">
+            <div class="wave-meta">
+              <div class="wave-top">
+                <span class="wave-num tabnum">{{ p.number }}</span>
+                <strong class="wave-amount tabnum">{{ p.amount }} FCFA</strong>
+              </div>
+              <span class="wave-ref tabnum">{{ p.reference }}</span>
+            </div>
+
+            <div class="actions-row">
+              <button class="btn-approve" type="button" (click)="decidePayment(p.id, 'CONFIRMED')">
+                Reçu dans Wave
+              </button>
+              <button class="btn-reject" type="button" (click)="decidePayment(p.id, 'REJECTED')">
+                Introuvable
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-state">Aucun paiement Wave en attente.</p>
+        }
+      </div>
+    </section>
+
+    <!-- 2. DOSSIERS KYC : PRESSINGS & LIVREURS -->
+    <div class="kyc-column">
+      <section id="providers-queue" class="kyc-section" aria-labelledby="providers-title">
+        <div class="section-head">
+          <h2 id="providers-title">Pressings</h2>
+          <span class="count-badge tabnum">{{ providers().length }}</span>
+        </div>
+
+        <div class="kyc-grid">
+          @for (p of providers(); track p.id) {
+            <article class="kyc-card">
+              <div class="kyc-head">
+                <strong class="kyc-name">{{ p.trade_name }}</strong>
+                <span class="kyc-phone tabnum">{{ p.phone }}</span>
+              </div>
+
+              <p class="kyc-sub">{{ p.address }}</p>
+              <p class="kyc-owner">{{ p.full_name }}</p>
+
+              <div class="docs-box">
+                <button class="btn-docs" type="button" (click)="show(p.owner_id)">
+                  Voir les documents
+                </button>
+
+                @if (files()[p.owner_id]; as docList) {
+                  <ul class="docs-list">
+                    @for (f of docList; track f.url) {
+                      <li>
+                        <a class="doc-link" [href]="f.url" [download]="f.name">
+                          Télécharger : {{ f.label }}
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="actions-row kyc-actions">
+                <button class="btn-approve" type="button" (click)="decide('providers', p.id, 'approved')">
+                  Approuver
+                </button>
+                <button class="btn-reject" type="button" (click)="decide('providers', p.id, 'rejected')">
+                  Refuser
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="empty-state">Aucun pressing à valider.</p>
+          }
+        </div>
+      </section>
+
+      <section id="couriers-queue" class="kyc-section" aria-labelledby="couriers-title">
+        <div class="section-head">
+          <h2 id="couriers-title">Livreurs</h2>
+          <span class="count-badge tabnum">{{ couriers().length }}</span>
+        </div>
+
+        <div class="kyc-grid">
+          @for (c of couriers(); track c.id) {
+            <article class="kyc-card">
+              <div class="kyc-head">
+                <strong class="kyc-name">{{ c.full_name }}</strong>
+                <span class="kyc-phone tabnum">{{ c.phone }}</span>
+              </div>
+
+              <p class="kyc-sub tabnum">{{ c.vehicle_type }} · {{ c.plate }}</p>
+
+              <div class="docs-box">
+                <button class="btn-docs" type="button" (click)="show(c.user_id)">
+                  Voir les documents
+                </button>
+
+                @if (files()[c.user_id]; as docList) {
+                  <ul class="docs-list">
+                    @for (f of docList; track f.url) {
+                      <li>
+                        <a class="doc-link" [href]="f.url" [download]="f.name">
+                          Télécharger : {{ f.label }}
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="actions-row kyc-actions">
+                <button class="btn-approve" type="button" (click)="decide('couriers', c.id, 'approved')">
+                  Approuver
+                </button>
+                <button class="btn-reject" type="button" (click)="decide('couriers', c.id, 'rejected')">
+                  Refuser
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="empty-state">Aucun livreur à valider.</p>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</section>

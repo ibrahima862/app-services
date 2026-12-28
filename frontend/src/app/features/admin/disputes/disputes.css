@@ -1,0 +1,423 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+}
+
+.tabnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── SHELL MOBILE : TOPBAR COMPACTE + SHEET ──── */
+.page {
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg, #f6f5f2);
+  padding: 0.65rem 0 calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 0.8rem;
+}
+
+/* ── EN-TÊTE ─────────────────────────────────── */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.75rem;
+  padding: 0.1rem 0.9rem 0.15rem;
+}
+
+.head-copy {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent, #0b4f6c);
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ink, #0f172a);
+}
+
+.subtitle {
+  display: none;
+}
+
+.head-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.count-pill {
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #e2e8f0);
+  color: var(--muted, #64748b);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.count-pill.is-accent {
+  background: var(--accent-soft, #e6f1f6);
+  border-color: var(--accent-border, rgba(11, 79, 108, 0.26));
+  color: var(--accent, #0b4f6c);
+}
+
+/* ── ERREUR ──────────────────────────────────── */
+.error {
+  margin: 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--danger-line, #fecaca);
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger-ink, #991b1b);
+  font-size: 0.84rem;
+}
+
+.error-ico {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* ── CODES BLOQUÉS (RAIL COMPACT) ────────────── */
+.locked-section {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+}
+
+.section-head,
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.15rem;
+}
+
+.section-head h2,
+.sheet-head h2 {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink, #0f172a);
+}
+
+.mini-count {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #e2e8f0);
+  color: var(--accent, #0b4f6c);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.locked-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(15.5rem, 1fr);
+  gap: 0.55rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.15rem;
+}
+
+.locked-chip {
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--danger-line, #fecaca);
+  box-shadow: 0 6px 18px -16px rgba(15, 23, 42, 0.22);
+}
+
+.locked-number {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+  white-space: nowrap;
+}
+
+.btn-unlock {
+  flex: none;
+  min-height: 2.35rem;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--accent-border, rgba(11, 79, 108, 0.28));
+  background: var(--accent-soft, #e6f1f6);
+  color: var(--accent, #0b4f6c);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.btn-unlock:hover {
+  background: var(--accent, #0b4f6c);
+  border-color: var(--accent, #0b4f6c);
+  color: #ffffff;
+}
+
+.empty-inline {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px dashed var(--line-strong, #cbd5e1);
+  color: var(--muted, #64748b);
+  font-size: 0.83rem;
+}
+
+/* ── FEUILLE YANGO (RÉCLAMATIONS) ────────────── */
+.disputes-sheet {
+  position: relative;
+  display: grid;
+  gap: 0.7rem;
+  padding: 1.35rem 0.75rem 1.35rem;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface, #ffffff);
+  border-top: 1px solid var(--line, #e2e8f0);
+  box-shadow: 0 -8px 28px -22px rgba(15, 23, 42, 0.25);
+}
+
+.disputes-sheet::before {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.35rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: var(--line-strong, #cbd5e1);
+}
+
+.disputes-grid {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.dispute-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.95rem;
+  border-radius: 18px;
+  background: #fafaf8;
+  border: 1px solid var(--line, #e2e8f0);
+}
+
+.dispute-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dispute-number {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.dispute-phone {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent, #0b4f6c);
+}
+
+.dispute-party {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--muted, #64748b);
+}
+
+.dispute-reason {
+  margin: 0.1rem 0 0.25rem;
+  font-size: 0.88rem;
+  color: var(--ink, #0f172a);
+  line-height: 1.45;
+}
+
+/* ── FORMULAIRE DE CLÔTURE ───────────────────── */
+.resolve-form {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line, #e2e8f0);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+}
+
+.field input {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong, #cbd5e1);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--accent, #0b4f6c);
+  box-shadow: 0 0 0 3px var(--focus, rgba(11, 79, 108, 0.16));
+}
+
+.btn-resolve {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent, #0b4f6c);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.14s ease, opacity 0.14s ease;
+}
+
+.btn-resolve:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-resolve:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 1.4rem 1rem;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px dashed var(--line-strong, #cbd5e1);
+  color: var(--muted, #64748b);
+  font-size: 0.86rem;
+}
+
+/* ── GRAND ÉCRAN ─────────────────────────────── */
+@media (min-width: 768px) {
+  .page {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.75rem 3rem;
+    gap: 1.25rem;
+  }
+
+  .page-head,
+  .locked-section,
+  .error {
+    padding: 0;
+    margin: 0;
+  }
+
+  .page-head h1 {
+    font-size: 1.75rem;
+  }
+
+  .subtitle {
+    display: block;
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted, #64748b);
+  }
+
+  .locked-rail {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    overflow-x: visible;
+  }
+
+  .disputes-sheet {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .disputes-sheet::before {
+    display: none;
+  }
+
+  .disputes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .dispute-card {
+    background: var(--surface, #ffffff);
+    padding: 1.05rem 1.15rem;
+  }
+
+  .resolve-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.65rem;
+  }
+
+  .btn-resolve {
+    width: auto;
+    min-width: 6.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-unlock,
+  .btn-resolve {
+    transition: none;
+  }
+}

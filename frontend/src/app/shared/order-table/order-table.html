@@ -1,0 +1,28 @@
+<div class="table-wrap" role="region" aria-label="Dernières commandes">
+  <table class="order-table">
+    <thead>
+      <tr>
+        <th scope="col">Commande</th>
+        <th scope="col">Date</th>
+        <th scope="col">Statut</th>
+        <th scope="col" class="col-num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (o of orders(); track o.id) {
+        <tr>
+          <td class="cell-num tabnum" data-label="Commande">{{ o.number }}</td>
+          <td class="cell-date tabnum" data-label="Date">{{ o.created_at | date: 'dd/MM' }}</td>
+          <td class="cell-status" data-label="Statut">
+            <span class="status-pill">{{ labels[o.status] }}</span>
+          </td>
+          <td class="cell-total col-num tabnum" data-label="Total">{{ o.total }} F</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="empty-cell">Aucune commande pour le moment.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

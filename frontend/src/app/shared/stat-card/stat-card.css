@@ -1,0 +1,5 @@
+:host { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+p { margin: 0; }
+.label { color: var(--muted); font-size: 13px; }
+.value { font-size: 26px; font-weight: 700; color: var(--primary); }
+small { font-size: 13px; }

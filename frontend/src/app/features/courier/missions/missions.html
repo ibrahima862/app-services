@@ -1,0 +1,210 @@
+<section class="page" aria-labelledby="missions-title">
+  <header class="page-head">
+    <div class="head-copy">
+      <p class="kicker">Livraison</p>
+      <h1 id="missions-title">Missions</h1>
+      <p class="subtitle">Gérez votre disponibilité, postulez aux courses et validez les codes sur place.</p>
+    </div>
+
+    <button class="btn-refresh" type="button" (click)="load()">Actualiser</button>
+  </header>
+
+  @if (me(); as c) {
+    <section class="status-bar" [class.is-available]="c.validation_status === 'approved' && c.available" aria-label="Statut livreur">
+      @if (c.validation_status === 'approved') {
+        <div class="status-copy">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>
+            Vous êtes <strong>{{ c.available ? 'disponible' : 'indisponible' }}</strong>
+          </span>
+        </div>
+        <button class="btn-toggle" type="button" (click)="run(service.setAvailable(!c.available))">
+          {{ c.available ? 'Me rendre indisponible' : 'Me rendre disponible' }}
+        </button>
+      } @else {
+        <p class="status-pending">Votre compte doit être approuvé par l’administrateur.</p>
+      }
+    </section>
+  }
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <div class="missions-layout">
+    <!-- 1. MES MISSIONS (FEUILLE YANGO PRIORITAIRE) -->
+    <section class="mine-sheet" aria-labelledby="mine-title">
+      <div class="sheet-head">
+        <h2 id="mine-title">Mes missions</h2>
+        <span class="count-pill is-accent tabnum">{{ mine().length }}</span>
+      </div>
+
+      <div class="mine-list">
+        @for (j of mine(); track j.id) {
+          <article class="mission-card">
+            <div class="mission-top">
+              <strong class="mission-num tabnum">{{ j.number }}</strong>
+              <span class="status-chip">{{ labels[j.status] }}</span>
+              <strong class="mission-net tabnum">{{ j.net }} FCFA</strong>
+            </div>
+
+            <div class="route-box">
+              @if (j.client_address) {
+                <p class="route-line">
+                  <span class="route-label">Client</span>
+                  <span>{{ j.client_name }} · <span class="tabnum">{{ j.client_phone }}</span>, {{ j.client_address }}</span>
+                </p>
+              }
+              <p class="route-line">
+                <span class="route-label">Pressing</span>
+                <span>{{ j.pressing_name }}, {{ j.pressing_address }}</span>
+              </p>
+            </div>
+
+            @if (j.cash_to_collect) {
+              <div class="cash-alert" role="note">
+                <strong>Encaissez <span class="tabnum">{{ j.cash_to_collect }}</span> FCFA en espèces à la livraison.</strong>
+              </div>
+            }
+
+            @if (j.leg === 'PICKUP' && j.status === 'ASSIGNED') {
+              <div class="action-box">
+                <div class="fields-2">
+                  <div class="field">
+                    <label [for]="'code-' + j.id">Code du client</label>
+                    <input
+                      [id]="'code-' + j.id"
+                      class="code-input tabnum"
+                      #code
+                      inputmode="numeric"
+                      maxlength="4"
+                      placeholder="0000"
+                      (input)="0"
+                    />
+                  </div>
+                  <div class="field">
+                    <label [for]="'count-' + j.id">Nombre de vêtements</label>
+                    <input
+                      [id]="'count-' + j.id"
+                      class="tabnum"
+                      #count
+                      type="number"
+                      min="1"
+                      inputmode="numeric"
+                      placeholder="1"
+                      (input)="0"
+                    />
+                  </div>
+                </div>
+                <button
+                  class="btn-primary"
+                  type="button"
+                  [disabled]="!code.value || !count.value"
+                  (click)="run(service.collect(j.id, code.value, count.value))"
+                >
+                  Confirmer la collecte
+                </button>
+              </div>
+            }
+
+            @if (j.leg === 'RETURN' && j.status === 'ASSIGNED') {
+              <p class="info-note">Retirez les vêtements au pressing, qui confirmera la remise.</p>
+            }
+
+            @if (j.leg === 'RETURN' && j.status === 'COLLECTED') {
+              <div class="action-box">
+                <div class="field">
+                  <label [for]="'delivery-' + j.id">Code du client</label>
+                  <input
+                    [id]="'delivery-' + j.id"
+                    class="code-input tabnum"
+                    #delivery
+                    inputmode="numeric"
+                    maxlength="4"
+                    placeholder="0000"
+                    (input)="0"
+                  />
+                </div>
+                <button
+                  class="btn-primary"
+                  type="button"
+                  [disabled]="!delivery.value"
+                  (click)="run(service.deliver(j.id, delivery.value))"
+                >
+                  Confirmer la livraison
+                </button>
+              </div>
+            }
+
+            @if (j.status === 'ASSIGNED') {
+              <details class="withdraw-box">
+                <summary>Se désister de cette mission</summary>
+                <div class="withdraw-body">
+                  <div class="field">
+                    <label [for]="'why-' + j.id">Motif du désistement</label>
+                    <input [id]="'why-' + j.id" #why type="text" placeholder="Précisez le motif…" (input)="0" />
+                  </div>
+                  <button
+                    class="btn-danger"
+                    type="button"
+                    [disabled]="!why.value.trim()"
+                    (click)="run(service.withdraw(j.id, why.value.trim()))"
+                  >
+                    Me désister
+                  </button>
+                </div>
+              </details>
+            }
+
+            <div class="mission-foot">
+              <a class="report-link" [routerLink]="['/commandes', j.order_id, 'avis']">Signaler un problème</a>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-state">Aucune mission attribuée.</p>
+        }
+      </div>
+    </section>
+
+    <!-- 2. MISSIONS DISPONIBLES -->
+    <section class="open-section" aria-labelledby="open-title">
+      <div class="section-head">
+        <h2 id="open-title">Disponibles</h2>
+        <span class="count-pill tabnum">{{ open().length }}</span>
+      </div>
+
+      <div class="open-list">
+        @for (j of open(); track j.id) {
+          <article class="open-card">
+            <div class="open-info">
+              <strong class="open-pressing">{{ j.pressing_name }}</strong>
+              <span class="leg-pill">{{ j.leg === 'PICKUP' ? 'Collecte' : 'Livraison retour' }}</span>
+              <p class="open-meta tabnum">
+                {{ j.scheduled_at | date: 'dd/MM HH:mm' : 'UTC' }}
+                <span aria-hidden="true">·</span>
+                <strong>{{ j.net }} FCFA net</strong>
+              </p>
+            </div>
+
+            <button
+              class="btn-apply"
+              type="button"
+              [disabled]="j.applied"
+              (click)="run(service.apply(j.id))"
+            >
+              {{ j.applied ? 'Candidature envoyée' : 'Postuler' }}
+            </button>
+          </article>
+        } @empty {
+          <p class="empty-state">Aucune mission.</p>
+        }
+      </div>
+    </section>
+  </div>
+</section>

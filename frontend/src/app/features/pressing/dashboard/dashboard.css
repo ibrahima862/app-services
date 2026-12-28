@@ -1,0 +1,442 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+}
+
+.tabnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── SHELL MOBILE : TOPBAR COMPACTE + SHEET ──── */
+.page {
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg, #f6f5f2);
+  padding: 0.65rem 0 calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 0.8rem;
+}
+
+/* ── EN-TÊTE ─────────────────────────────────── */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.1rem 0.9rem 0.25rem;
+}
+
+.head-copy {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent, #0b4f6c);
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ink, #0f172a);
+}
+
+.subtitle {
+  display: none;
+}
+
+.head-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: var(--accent, #0b4f6c);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -12px rgba(11, 79, 108, 0.55);
+  touch-action: manipulation;
+  transition: filter 0.15s ease;
+}
+
+.head-action:hover,
+.head-action:focus-visible {
+  outline: none;
+  filter: brightness(1.07);
+}
+
+/* ── ERREUR & AVERTISSEMENT ──────────────────── */
+.error {
+  margin: 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--danger-line, #fecaca);
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger-ink, #991b1b);
+  font-size: 0.84rem;
+}
+
+.error-ico {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.notice {
+  margin: 0 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 16px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.notice-ico {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.08rem;
+}
+
+.notice-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.notice-body {
+  display: grid;
+  gap: 0.16rem;
+  font-size: 0.82rem;
+}
+
+.notice-body strong {
+  color: #78350f;
+}
+
+.notice-body p {
+  margin: 0;
+  line-height: 1.38;
+}
+
+.link-primary {
+  font-weight: 600;
+  color: var(--accent, #0b4f6c);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── GRILLE KPI (2x2 compacte sur mobile) ────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0 0.75rem;
+}
+
+/* ── FEUILLE PRINCIPALE (SECTIONS YANGO) ─────── */
+.section {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.95rem 0.85rem;
+  background: var(--surface, #ffffff);
+  border-top: 1px solid var(--line, #e2e8f0);
+}
+
+.section:first-of-type {
+  position: relative;
+  padding-top: 1.35rem;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 28px -22px rgba(15, 23, 42, 0.25);
+}
+
+.section:first-of-type::before {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.35rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: var(--line-strong, #cbd5e1);
+}
+
+.section:last-of-type {
+  padding-bottom: 1.5rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink, #0f172a);
+}
+
+.link-subtle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent, #0b4f6c);
+  text-decoration: none;
+}
+
+.link-subtle:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── CARTE À TRAITER ─────────────────────────── */
+.todo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 16px;
+  background: #fafaf8;
+  border: 1px solid var(--line, #e2e8f0);
+  color: var(--ink, #0f172a);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.todo-card:hover,
+.todo-card:focus-visible {
+  outline: none;
+  border-color: var(--accent, #0b4f6c);
+  transform: translateY(-1px);
+}
+
+.todo-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.todo-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 14px;
+  background: var(--accent-soft, #e6f1f6);
+  color: var(--accent, #0b4f6c);
+}
+
+.todo-ico svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.todo-copy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.todo-copy strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.todo-copy span {
+  font-size: 0.76rem;
+  color: var(--muted, #64748b);
+}
+
+.todo-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.todo-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: var(--muted, #64748b);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.todo-badge.has-items {
+  background: var(--accent, #0b4f6c);
+  color: #ffffff;
+}
+
+.todo-arrow {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted, #64748b);
+}
+
+/* ── CHIPS STATUTS (défilables ou wrappés) ───── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.2rem;
+  padding: 0.25rem 0.68rem;
+  border-radius: 999px;
+  background: #fafaf8;
+  border: 1px solid var(--line, #e2e8f0);
+  font-size: 0.8rem;
+  color: var(--ink, #0f172a);
+}
+
+.chip-label {
+  color: var(--muted, #64748b);
+  font-weight: 500;
+}
+
+.chip-count {
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: var(--accent-soft, #e6f1f6);
+  color: var(--accent, #0b4f6c);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.empty-inline {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: #fafaf8;
+  border: 1px dashed var(--line-strong, #cbd5e1);
+  color: var(--muted, #64748b);
+  font-size: 0.84rem;
+}
+
+/* ── TABLEAU ─────────────────────────────────── */
+.table-sheet {
+  border-radius: 16px;
+  background: #fafaf8;
+  border: 1px solid var(--line, #e2e8f0);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── GRAND ÉCRAN ─────────────────────────────── */
+@media (min-width: 768px) {
+  .page {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.75rem 3rem;
+    gap: 1.5rem;
+  }
+
+  .page-head {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .page-head h1 {
+    font-size: 1.78rem;
+  }
+
+  .subtitle {
+    display: block;
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted, #64748b);
+  }
+
+  .error,
+  .notice {
+    margin: 0;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+    padding: 0;
+  }
+
+  .section,
+  .section:first-of-type,
+  .section:last-of-type {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .section:first-of-type::before {
+    display: none;
+  }
+
+  .todo-card {
+    background: var(--surface, #ffffff);
+    padding: 1rem 1.1rem;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px -20px rgba(15, 23, 42, 0.25);
+  }
+
+  .chip {
+    background: var(--surface, #ffffff);
+  }
+
+  .table-sheet {
+    background: var(--surface, #ffffff);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px -22px rgba(15, 23, 42, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head-action,
+  .todo-card {
+    transition: none;
+    transform: none;
+  }
+}

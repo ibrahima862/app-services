@@ -1,0 +1,154 @@
+<section class="page" aria-labelledby="pressing-title">
+  <div class="topbar">
+    <a class="back-link" routerLink="/pressings">
+      <svg class="back-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Tous les pressings</span>
+    </a>
+  </div>
+
+  @if (error()) {
+    <div class="error" role="alert" aria-live="assertive">
+      <svg class="error-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5h.01" stroke-linecap="round" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (data(); as p) {
+    <header class="pressing-hero">
+      <div class="hero-copy">
+        <p class="kicker">Pressing</p>
+        <h1 id="pressing-title">{{ p.trade_name }}</h1>
+        <p class="hero-meta">
+          <span class="address">{{ p.address }}</span>
+          @if (p.rating) {
+            <span class="rating-pill tabnum">★ {{ p.rating }}</span>
+          }
+        </p>
+      </div>
+    </header>
+
+    <div class="detail-layout">
+      <section class="catalog-sheet" aria-labelledby="services-title">
+        <div class="sheet-head">
+          <h2 id="services-title">Prestations</h2>
+          <span class="count-pill tabnum">{{ p.services.length }}</span>
+        </div>
+
+        <div class="services-list">
+          @for (s of p.services; track s.id) {
+            <article class="service-card">
+              <div class="service-info">
+                <strong class="service-name">{{ s.name }}</strong>
+                <p class="service-meta tabnum">
+                  <strong>{{ s.price }} FCFA</strong>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ s.delay_hours }} h</span>
+                </p>
+              </div>
+
+              @if (isClient()) {
+                <div class="qty-wrap">
+                  <label class="sr-only" [for]="'qty-' + s.id">Quantité pour {{ s.name }}</label>
+                  <input
+                    [id]="'qty-' + s.id"
+                    class="qty-input tabnum"
+                    type="number"
+                    min="0"
+                    max="100"
+                    inputmode="numeric"
+                    placeholder="Qté"
+                    (input)="setQuantity(s.id, $any($event.target).value)"
+                  />
+                </div>
+              }
+            </article>
+          } @empty {
+            <p class="empty-state">Aucune prestation disponible.</p>
+          }
+        </div>
+
+        @if (p.comments?.length) {
+          <section class="comments-block" aria-labelledby="comments-title">
+            <h2 id="comments-title">Avis clients</h2>
+            <div class="comments-list">
+              @for (c of p.comments; track c.id) {
+                <article class="comment-card">
+                  <span class="comment-stars tabnum">★ {{ c.rating }}</span>
+                  <p class="comment-text">{{ c.comment }}</p>
+                </article>
+              }
+            </div>
+          </section>
+        }
+      </section>
+
+      <aside class="checkout-panel" aria-label="Commander">
+        @if (isClient()) {
+          <div class="panel-card">
+            <h2 class="panel-title">Options de commande</h2>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="opt-inbound">Aller</label>
+                <select id="opt-inbound" (change)="inbound.set($any($event.target).value)">
+                  <option value="pickup">Collecte à domicile</option>
+                  <option value="dropoff">Je dépose au pressing</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="opt-outbound">Retour</label>
+                <select id="opt-outbound" (change)="outbound.set($any($event.target).value)">
+                  <option value="delivery">Livraison à domicile</option>
+                  <option value="collect">Je retire au pressing</option>
+                </select>
+              </div>
+            </div>
+
+            @if (needsAddress()) {
+              <div class="field">
+                <label for="opt-address">Adresse et point de repère</label>
+                <input
+                  id="opt-address"
+                  type="text"
+                  placeholder="Quartier, rue, repère…"
+                  (input)="address.set($any($event.target).value)"
+                />
+              </div>
+            }
+
+            <div class="summary-box">
+              <div class="summary-row">
+                <span>Livraison incluse</span>
+                <span class="tabnum">{{ fee() }} FCFA</span>
+              </div>
+              <div class="summary-row summary-total">
+                <strong>Total</strong>
+                <strong class="tabnum">{{ total() }} FCFA</strong>
+              </div>
+            </div>
+
+            <button
+              class="btn-primary"
+              type="button"
+              [disabled]="busy() || !items().length || (needsAddress() && !address().trim())"
+              (click)="order()"
+            >
+              Commander
+            </button>
+          </div>
+        } @else {
+          <div class="panel-card login-prompt">
+            <p>Connectez-vous avec un compte client pour sélectionner vos prestations et passer commande.</p>
+            <a class="btn-primary" routerLink="/connexion">Se connecter</a>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</section>

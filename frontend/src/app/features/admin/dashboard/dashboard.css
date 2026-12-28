@@ -1,0 +1,382 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+}
+
+.tabnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── SHELL MOBILE : TOPBAR COMPACTE + SHEET ──── */
+.page {
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg, #f6f5f2);
+  padding: 0.65rem 0 calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* ── EN-TÊTE ─────────────────────────────────── */
+.page-head {
+  padding: 0.1rem 0.9rem 0.15rem;
+}
+
+.head-copy {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent, #0b4f6c);
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ink, #0f172a);
+}
+
+.subtitle {
+  display: none;
+}
+
+/* ── ERREUR ──────────────────────────────────── */
+.error {
+  margin: 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--danger-line, #fecaca);
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger-ink, #991b1b);
+  font-size: 0.84rem;
+}
+
+.error-ico {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* ── BENTO KPI : MOBILE SNAP / DESKTOP ASYMÉTRIQUE */
+.kpi-bento {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0 0.75rem;
+}
+
+.finance-panel,
+.network-panel {
+  border-radius: 20px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #e2e8f0);
+  box-shadow: 0 8px 22px -18px rgba(15, 23, 42, 0.22);
+}
+
+.finance-panel {
+  overflow: hidden;
+}
+
+.finance-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 1rem 1.05rem 0.9rem;
+  background: linear-gradient(135deg, var(--accent, #0b4f6c) 0%, #08384d 100%);
+  color: #ffffff;
+}
+
+.finance-hero .panel-eyebrow {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero-value {
+  font-family: var(--font-display, inherit);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.hero-value small {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.panel-eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted, #64748b);
+}
+
+/* Mobile : sous-métriques finance en rail horizontal compact */
+.finance-metrics {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(9.25rem, 1fr);
+  gap: 0.55rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.network-panel {
+  padding: 0.85rem 0.75rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.network-panel > .panel-eyebrow {
+  padding: 0 0.2rem;
+}
+
+.network-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.kpi-item {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* ── SECTIONS ────────────────────────────────── */
+.panel-section {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0 0.75rem;
+}
+
+.section-head h2,
+.sheet-head h2 {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink, #0f172a);
+}
+
+/* ── À TRAITER ───────────────────────────────── */
+.todo-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.todo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.35rem;
+  padding: 0.82rem 0.95rem;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #e2e8f0);
+  color: var(--ink, #0f172a);
+  text-decoration: none;
+  touch-action: manipulation;
+  box-shadow: 0 6px 18px -16px rgba(15, 23, 42, 0.25);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.todo-card:hover,
+.todo-card:focus-visible {
+  outline: none;
+  border-color: var(--accent, #0b4f6c);
+  transform: translateY(-1px);
+}
+
+.todo-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.todo-badge {
+  flex: none;
+  min-width: 1.85rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--muted, #64748b);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.todo-badge.has-items {
+  background: var(--accent-soft, #e6f1f6);
+  border: 1px solid var(--accent-border, rgba(11, 79, 108, 0.28));
+  color: var(--accent, #0b4f6c);
+}
+
+/* ── CHIPS STATUTS ───────────────────────────── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #e2e8f0);
+  font-size: 0.8rem;
+  color: var(--muted, #64748b);
+}
+
+.chip-val {
+  color: var(--accent, #0b4f6c);
+  font-weight: 700;
+}
+
+.empty-state {
+  margin: 0;
+  width: 100%;
+  padding: 1.15rem 1rem;
+  text-align: center;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px dashed var(--line-strong, #cbd5e1);
+  color: var(--muted, #64748b);
+  font-size: 0.84rem;
+}
+
+/* ── FEUILLE YANGO (DERNIÈRES COMMANDES) ──────── */
+.table-sheet {
+  position: relative;
+  display: grid;
+  gap: 0.65rem;
+  padding-top: 1.35rem;
+  border-radius: 24px 24px 0 0;
+  background: var(--surface, #ffffff);
+  border-top: 1px solid var(--line, #e2e8f0);
+  box-shadow: 0 -8px 28px -22px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.table-sheet::before {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.35rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: var(--line-strong, #cbd5e1);
+}
+
+.sheet-head {
+  padding: 0 0.9rem;
+}
+
+/* ── GRAND ÉCRAN : BENTO 7 / 5 ───────────────── */
+@media (min-width: 768px) {
+  .page {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.75rem 3rem;
+    gap: 1.3rem;
+  }
+
+  .page-head,
+  .kpi-bento,
+  .panel-section,
+  .error {
+    padding: 0;
+    margin: 0;
+  }
+
+  .page-head h1 {
+    font-size: 1.75rem;
+  }
+
+  .subtitle {
+    display: block;
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted, #64748b);
+  }
+
+  .kpi-bento {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: stretch;
+    gap: 0.9rem;
+  }
+
+  .finance-panel {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .finance-metrics {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+    align-content: center;
+    padding: 0.9rem;
+    gap: 0.65rem;
+  }
+
+  .network-panel {
+    padding: 1rem;
+    align-content: space-between;
+  }
+
+  .todo-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .table-sheet {
+    padding: 1.15rem 0 0;
+    border-radius: 20px;
+    border: 1px solid var(--line, #e2e8f0);
+    box-shadow: 0 10px 26px -22px rgba(15, 23, 42, 0.25);
+  }
+
+  .table-sheet::before {
+    display: none;
+  }
+
+  .sheet-head {
+    padding: 0 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .todo-card {
+    transition: none;
+    transform: none;
+  }
+}

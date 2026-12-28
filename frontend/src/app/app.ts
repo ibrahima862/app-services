@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Shell } from './layout/shell/shell';
 
-@Component({ selector: 'app-root', imports: [RouterLink, RouterOutlet], templateUrl: './app.html', styleUrl: './app.css', })
+@Component({ selector: 'app-root', imports: [Shell], templateUrl: './app.html', styleUrl: './app.css' })
 export class App {}
