@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, OrderController as O};
+use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, MissionController as M, OrderController as O};
 use App\Http\Middleware\EnsureActive;
 use App\Models\Zone;
 use Illuminate\Support\Facades\Route;
@@ -32,8 +32,18 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::post('orders/{order}/cancel', [O::class, 'cancel']);
     });
     Route::middleware('role:PRESSING')->group(function () {
+        Route::post('pressing/orders/{order}/mission', [M::class, 'publish']);
+        Route::post('pressing/missions/{mission}/select', [M::class, 'select']);
+        Route::post('pressing/missions/{mission}/receive', [M::class, 'receive']);
         Route::get('pressing/orders', [O::class, 'received']);
         Route::post('pressing/orders/{order}/decision', [O::class, 'decide']);
+    });
+    Route::middleware('role:LIVREUR')->prefix('livreur')->group(function () {
+        Route::get('me', [M::class, 'profile']);
+        Route::get('missions/available', [M::class, 'available']);
+        Route::get('missions', [M::class, 'mine']);
+        Route::post('missions/{mission}/apply', [M::class, 'apply']);
+        Route::post('missions/{mission}/collect', [M::class, 'collect']);
     });
     Route::patch('livreur/availability', [A::class, 'availability'])->middleware('role:LIVREUR');
 

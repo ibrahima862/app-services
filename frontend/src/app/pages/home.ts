@@ -11,6 +11,7 @@ import { AuthService, Me, errorMessage } from '../auth/auth.service';
       <p><a routerLink="/pressings">Voir les pressings</a></p>
       @if (m.roles.includes('CLIENT')) { <p><a routerLink="/mes-commandes">Mes commandes</a></p> }
       @if (m.roles.includes('PRESSING')) { <p><a routerLink="/commandes-recues">Commandes reçues</a></p> }
+      @if (m.roles.includes('LIVREUR')) { <p><a routerLink="/missions">Missions</a></p> }
       @if (m.roles.includes('PRESSING')) { <p><a routerLink="/mon-catalogue">Mon catalogue</a></p> }
       @if (m.roles.includes('ADMIN')) { <p><a routerLink="/validations">Comptes à valider</a></p> }
     }

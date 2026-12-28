@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Order, Provider, Service, User};
+use App\Models\{Mission, Order, Provider, Service, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -58,12 +58,12 @@ class OrderController
 
     public function mine(Request $r)
     {
-        return $this->withDetails(Order::where('client_id', $r->user()->id));
+        return $this->withDetails(Order::where('client_id', $r->user()->id), false);
     }
 
     public function received(Request $r)
     {
-        return $this->withDetails(Order::where('provider_id', $this->providerId($r)));
+        return $this->withDetails(Order::where('provider_id', $this->providerId($r)), true);
     }
 
     public function cancel(Request $r, Order $order)
@@ -99,18 +99,45 @@ class OrderController
         return Provider::where('owner_id', $r->user()->id)->firstOrFail()->id;
     }
 
-    private function withDetails($query)
+    private function withDetails($query, bool $pressing)
     {
         $orders = $query->latest()->limit(100)->get();
         $items = DB::table('order_items')->whereIn('order_id', $orders->pluck('id'))->get()->groupBy('order_id');
         $clients = User::whereIn('id', $orders->pluck('client_id'))->get()->keyBy('id');
         $names = Provider::whereIn('id', $orders->pluck('provider_id'))->pluck('trade_name', 'id');
 
+        $missions = Mission::whereIn('order_id', $orders->pluck('id'))->where('leg', 'PICKUP')->get()->keyBy('order_id');
+
         return $orders->map(fn ($o) => $o->toArray() + [
+            'mission' => $this->mission($missions->get($o->id), $pressing),
             'items' => $items->get($o->id, collect())->values(),
             'client_name' => $clients[$o->client_id]->full_name,
             'client_phone' => $clients[$o->client_id]->phone,
             'pressing_name' => $names[$o->provider_id],
         ]);
+    }
+
+    /** Le code n'est montré qu'au client ; les candidatures qu'au pressing. */
+    private function mission(?Mission $m, bool $pressing): ?array
+    {
+        if (! $m) {
+            return null;
+        }
+        $data = $m->toArray();
+        $courier = $m->courier_id ? User::find($m->courier_id) : null;
+        $data['courier'] = $courier ? ['name' => $courier->full_name, 'phone' => $courier->phone] : null;
+        if (! $pressing) {
+            $data['code'] = $m->status === 'ASSIGNED' ? $m->code : null;
+            return $data;
+        }
+        $data['applications'] = $m->status !== 'PUBLISHED' ? [] : DB::table('applications')
+            ->join('users', 'users.id', '=', 'applications.courier_id')
+            ->join('courier_profiles', 'courier_profiles.user_id', '=', 'users.id')
+            ->where('mission_id', $m->id)
+            ->get(['applications.id', 'users.id as courier_id', 'full_name', 'vehicle_type'])
+            ->map(fn ($a) => (array) $a + [
+                'completed' => Mission::where('courier_id', $a->courier_id)->where('status', 'DELIVERED')->count(),
+            ]);
+        return $data;
     }
 }
