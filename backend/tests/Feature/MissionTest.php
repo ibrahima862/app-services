@@ -48,6 +48,7 @@ class MissionTest extends TestCase
         $order = Order::create(['number' => 'CMD-1', 'client_id' => $client->id, 'provider_id' => $provider->id,
             'status' => 'ACCEPTED', 'inbound_mode' => 'pickup', 'outbound_mode' => 'delivery', 'address' => 'Adresse privée',
             'subtotal' => 2000, 'delivery_fee' => 2000, 'total' => 4000, 'commission_rate' => 10]);
+        \App\Models\Payment::create(['order_id' => $order->id, 'method' => 'cash', 'status' => 'PENDING', 'amount' => 4000]);
         $id = $this->as($owner)->postJson("/api/pressing/orders/$order->id/mission", ['scheduled_at' => now()->addDay()])
             ->assertCreated()->assertJsonPath('fee', 1000)->assertJsonPath('commission', 100)->json('id');
         return [$owner, $client, Mission::find($id)];

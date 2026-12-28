@@ -2,12 +2,16 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 export interface Order {
-  id: string; number: string; status: 'SENT' | 'ACCEPTED' | 'REFUSED' | 'CANCELLED' | 'RECEIVED';
+  id: string; number: string; status: 'SENT' | 'ACCEPTED' | 'REFUSED' | 'CANCELLED' | 'RECEIVED'
+    | 'CHECKING' | 'CLEANING' | 'IRONING' | 'CLEANED' | 'READY' | 'COMPLETED';
+  pickup_code: string | null;
+  payment: { method: 'wave' | 'cash'; status: 'PENDING' | 'DECLARED' | 'CONFIRMED' | 'REJECTED' } | null;
+  wave_link: string | null;
   total: number; address: string | null; refusal_reason: string | null;
   inbound_mode: string; outbound_mode: string;
   client_name: string; client_phone: string; pressing_name: string;
   mission: {
-    id: string; status: MissionStatus; code?: string | null;
+    id: string; leg: 'PICKUP' | 'RETURN'; status: MissionStatus; code?: string | null;
     courier: { name: string; phone: string } | null; item_count: number | null;
     applications?: { id: string; full_name: string; vehicle_type: string; completed: number }[];
   } | null;
@@ -16,7 +20,7 @@ export interface Order {
 
 export type MissionStatus = 'PUBLISHED' | 'ASSIGNED' | 'COLLECTED' | 'DELIVERED';
 export interface Job {
-  id: string; number: string; status: MissionStatus; scheduled_at: string; net: number; applied?: boolean;
+  id: string; leg: 'PICKUP' | 'RETURN'; number: string; status: MissionStatus; scheduled_at: string; net: number; applied?: boolean;
   pressing_name: string; pressing_address: string;
   client_name?: string; client_phone?: string; client_address?: string;
 }
@@ -42,4 +46,12 @@ export class OrderService {
   collect(id: string, code: string, item_count: string) {
     return this.http.post(`/api/livreur/missions/${id}/collect`, { code, item_count });
   }
+  receiveDropoff(id: string, received_count: string) { return this.http.post(`/api/pressing/orders/${id}/received`, { received_count }); }
+  advance(id: string, status: string) { return this.http.post(`/api/pressing/orders/${id}/status`, { status }); }
+  handToClient(id: string, code: string) { return this.http.post(`/api/pressing/orders/${id}/handover`, { code }); }
+  handToCourier(missionId: string) { return this.http.post(`/api/pressing/missions/${missionId}/handover`, {}); }
+  deliver(id: string, code: string) { return this.http.post(`/api/livreur/missions/${id}/deliver`, { code }); }
+  pay(id: string, method: 'wave' | 'cash', reference = '') { return this.http.post(`/api/orders/${id}/payment`, { method, reference }); }
+  paymentsToCheck() { return this.http.get<{ id: string; number: string; amount: number; reference: string }[]>('/api/admin/payments'); }
+  decidePayment(id: string, decision: string) { return this.http.post(`/api/admin/payments/${id}/decision`, { decision }); }
 }

@@ -10,6 +10,8 @@ class Order extends Model
     use HasUuids;
 
     protected $guarded = ['id'];
+    protected $hidden = ['pickup_code', 'code_attempts'];
+    protected $casts = ['pickup_code' => 'encrypted'];
 
     public function record(User $actor): void
     {

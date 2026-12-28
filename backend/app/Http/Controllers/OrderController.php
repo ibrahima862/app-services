@@ -106,11 +106,16 @@ class OrderController
         $clients = User::whereIn('id', $orders->pluck('client_id'))->get()->keyBy('id');
         $names = Provider::whereIn('id', $orders->pluck('provider_id'))->pluck('trade_name', 'id');
 
-        $missions = Mission::whereIn('order_id', $orders->pluck('id'))->where('leg', 'PICKUP')->get()->keyBy('order_id');
+        $missions = Mission::whereIn('order_id', $orders->pluck('id'))->orderBy('leg')->get()->keyBy('order_id'); // RETURN l'emporte sur PICKUP
+
+        $payments = DB::table('payments')->whereIn('order_id', $orders->pluck('id'))->get()->keyBy('order_id');
 
         return $orders->map(fn ($o) => $o->toArray() + [
+            'payment' => ($p = $payments->get($o->id)) ? ['method' => $p->method, 'status' => $p->status] : null,
+            'wave_link' => $pressing ? null : config('payments.wave_link'),
             'mission' => $this->mission($missions->get($o->id), $pressing),
             'items' => $items->get($o->id, collect())->values(),
+            'pickup_code' => ! $pressing && $o->status === 'READY' && $o->outbound_mode === 'collect' ? $o->pickup_code : null,
             'client_name' => $clients[$o->client_id]->full_name,
             'client_phone' => $clients[$o->client_id]->phone,
             'pressing_name' => $names[$o->provider_id],
@@ -127,7 +132,8 @@ class OrderController
         $courier = $m->courier_id ? User::find($m->courier_id) : null;
         $data['courier'] = $courier ? ['name' => $courier->full_name, 'phone' => $courier->phone] : null;
         if (! $pressing) {
-            $data['code'] = $m->status === 'ASSIGNED' ? $m->code : null;
+            $visible = $m->leg === 'PICKUP' ? ['ASSIGNED'] : ['ASSIGNED', 'COLLECTED'];
+            $data['code'] = in_array($m->status, $visible, true) ? $m->code : null;
             return $data;
         }
         $data['applications'] = $m->status !== 'PUBLISHED' ? [] : DB::table('applications')

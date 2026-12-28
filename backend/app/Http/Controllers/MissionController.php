@@ -15,12 +15,19 @@ class MissionController
         $data = $r->validate(['scheduled_at' => 'required|date|after:now']);
         return DB::transaction(function () use ($order, $data) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
-            abort_unless($order->status === 'ACCEPTED' && $order->inbound_mode === 'pickup', 409, 'Aucune collecte à publier.');
-            abort_if(Mission::where('order_id', $order->id)->where('leg', 'PICKUP')->exists(), 409, 'Mission déjà publiée.');
-            $legs = 1 + (int) ($order->outbound_mode === 'delivery');
+            $leg = match (true) {
+                $order->status === 'ACCEPTED' && $order->inbound_mode === 'pickup' => 'PICKUP',
+                $order->status === 'READY' && $order->outbound_mode === 'delivery' => 'RETURN',
+                default => abort(409, 'Aucune mission à publier.'),
+            };
+            $paid = DB::table('payments')->where('order_id', $order->id)
+                ->where(fn ($q) => $q->where('status', 'CONFIRMED')->orWhere('method', 'cash'))->exists();
+            abort_unless($paid, 409, 'En attente du paiement du client.');
+            abort_if(Mission::where('order_id', $order->id)->where('leg', $leg)->exists(), 409, 'Mission déjà publiée.');
+            $legs = (int) ($order->inbound_mode === 'pickup') + (int) ($order->outbound_mode === 'delivery');
             $fee = intdiv($order->delivery_fee, $legs);
             return response()->json(Mission::create([
-                'order_id' => $order->id, 'leg' => 'PICKUP', 'status' => 'PUBLISHED', 'fee' => $fee,
+                'order_id' => $order->id, 'leg' => $leg, 'status' => 'PUBLISHED', 'fee' => $fee,
                 'commission' => (int) round($fee * $order->commission_rate / 100),
                 'scheduled_at' => $data['scheduled_at'], 'code' => (string) random_int(1000, 9999),
             ]), 201);
@@ -50,10 +57,10 @@ class MissionController
         $this->owns($r, $order);
         $data = $r->validate(['received_count' => 'required|integer|min:1|max:500', 'anomalies' => 'nullable|string|max:500']);
         return DB::transaction(function () use ($r, $mission, $order, $data) {
-            $changed = Mission::where('id', $mission->id)->where('status', 'COLLECTED')
+            $changed = Mission::where('id', $mission->id)->where('leg', 'PICKUP')->where('status', 'COLLECTED')
                 ->update(['status' => 'DELIVERED'] + $data);
             abort_unless($changed, 409, 'Rien à réceptionner.');
-            $order->update(['status' => 'RECEIVED']);
+            $order->update(['status' => 'RECEIVED', 'received_count' => $data['received_count']]);
             $order->record($r->user());
             return $mission->refresh();
         });
@@ -111,12 +118,45 @@ class MissionController
     {
         abort_unless($mission->courier_id === $r->user()->id, 404);
         $data = $r->validate(['code' => 'required|digits:4', 'item_count' => 'required|integer|min:1|max:500']);
-        abort_unless($mission->status === 'ASSIGNED', 409, 'Collecte déjà confirmée.');
-        abort_unless(Mission::where('id', $mission->id)->where('code_attempts', '<', 5)->increment('code_attempts'),
-            429, 'Code bloqué. Contactez l’administrateur.');
-        abort_unless(hash_equals($mission->code, $data['code']), 422, 'Code incorrect.');
+        abort_unless($mission->leg === 'PICKUP' && $mission->status === 'ASSIGNED', 409, 'Collecte impossible.');
+        $this->checkCode($mission, $data['code']);
         $mission->update(['status' => 'COLLECTED', 'item_count' => $data['item_count']]);
         return $mission;
+    }
+
+    /** Retour : le pressing confirme la remise des vêtements au livreur choisi. */
+    public function handover(Request $r, Mission $mission)
+    {
+        $this->owns($r, Order::findOrFail($mission->order_id));
+        $changed = Mission::where('id', $mission->id)->where('leg', 'RETURN')->where('status', 'ASSIGNED')
+            ->update(['status' => 'COLLECTED']);
+        abort_unless($changed, 409, 'Remise impossible.');
+        return $mission->refresh();
+    }
+
+    /** Retour : le code du client prouve la livraison et termine la commande. */
+    public function deliver(Request $r, Mission $mission)
+    {
+        abort_unless($mission->courier_id === $r->user()->id, 404);
+        $data = $r->validate(['code' => 'required|digits:4']);
+        abort_unless($mission->leg === 'RETURN' && $mission->status === 'COLLECTED', 409, 'Livraison impossible.');
+        $this->checkCode($mission, $data['code']);
+        DB::transaction(function () use ($r, $mission) {
+            $mission->update(['status' => 'DELIVERED']);
+            $order = Order::findOrFail($mission->order_id);
+            $order->update(['status' => 'COMPLETED']);
+            $order->record($r->user());
+        });
+        return $mission;
+    }
+
+    /** Cinq essais ; le compteur est enregistré même quand le code est faux. */
+    private function checkCode(Mission $mission, string $code): void
+    {
+        abort_unless(Mission::where('id', $mission->id)->where('code_attempts', '<', 5)->increment('code_attempts'),
+            429, 'Code bloqué. Contactez l’administrateur.');
+        abort_unless(hash_equals($mission->code, $code), 422, 'Code incorrect.');
+        Mission::where('id', $mission->id)->update(['code_attempts' => 0]);
     }
 
     private function eligible(string $userId): bool
@@ -142,7 +182,7 @@ class MissionController
     private function summary(Mission $m): array
     {
         return [
-            'id' => $m->id, 'number' => $m->number, 'status' => $m->status, 'scheduled_at' => $m->scheduled_at,
+            'id' => $m->id, 'leg' => $m->leg, 'number' => $m->number, 'status' => $m->status, 'scheduled_at' => $m->scheduled_at,
             'net' => $m->fee - $m->commission, 'pressing_name' => $m->trade_name, 'pressing_address' => $m->pressing_address,
         ];
     }

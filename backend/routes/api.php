@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, MissionController as M, OrderController as O};
+use App\Http\Controllers\{AccountController as A, AuthController as Auth, CatalogController as C, FulfilmentController as F, MissionController as M, OrderController as O, PaymentController as P};
 use App\Http\Middleware\EnsureActive;
 use App\Models\Zone;
 use Illuminate\Support\Facades\Route;
@@ -30,11 +30,16 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::get('orders', [O::class, 'mine']);
         Route::post('orders', [O::class, 'store']);
         Route::post('orders/{order}/cancel', [O::class, 'cancel']);
+        Route::post('orders/{order}/payment', [P::class, 'declare']);
     });
     Route::middleware('role:PRESSING')->group(function () {
         Route::post('pressing/orders/{order}/mission', [M::class, 'publish']);
         Route::post('pressing/missions/{mission}/select', [M::class, 'select']);
         Route::post('pressing/missions/{mission}/receive', [M::class, 'receive']);
+        Route::post('pressing/orders/{order}/received', [F::class, 'receiveDropoff']);
+        Route::post('pressing/orders/{order}/status', [F::class, 'advance']);
+        Route::post('pressing/orders/{order}/handover', [F::class, 'handToClient']);
+        Route::post('pressing/missions/{mission}/handover', [M::class, 'handover']);
         Route::get('pressing/orders', [O::class, 'received']);
         Route::post('pressing/orders/{order}/decision', [O::class, 'decide']);
     });
@@ -44,10 +49,13 @@ Route::middleware(['auth:sanctum', EnsureActive::class])->group(function () {
         Route::get('missions', [M::class, 'mine']);
         Route::post('missions/{mission}/apply', [M::class, 'apply']);
         Route::post('missions/{mission}/collect', [M::class, 'collect']);
+        Route::post('missions/{mission}/deliver', [M::class, 'deliver']);
     });
     Route::patch('livreur/availability', [A::class, 'availability'])->middleware('role:LIVREUR');
 
     Route::middleware('role:ADMIN')->prefix('admin')->group(function () {
+        Route::get('payments', [P::class, 'toCheck']);
+        Route::post('payments/{payment}/decision', [P::class, 'decide']);
         Route::get('pending', [A::class, 'pending']);
         Route::post('providers/{provider}/decision', [A::class, 'decideProvider']);
         Route::post('couriers/{courier}/decision', [A::class, 'decideCourier']);
